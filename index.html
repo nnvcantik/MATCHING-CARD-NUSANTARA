@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MISI BHINNEKA: Petualangan Kartu Keberagaman Indonesia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-blue: #1D4ED8;
+      --primary-yellow: #FACC15;
+      --primary-green: #16A34A;
+      --primary-red: #DC2626;
+      --primary-orange: #F97316;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #EFF6FF 0%, #FEF9C3 50%, #DCFCE7 100%);
+      min-height: 100vh;
+      color: #1E293B;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Batik Subtle Pattern Background */
+    .bg-nusantara {
+      background-image: radial-gradient(#3B82F6 1.5px, transparent 1.5px), radial-gradient(#F97316 1.5px, #EFF6FF 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+    }
+
+    /* 3D Flip Card Styling */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .card-flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-front, .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.12), 0 4px 8px -2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Card Back - Nusantara Motif */
+    .card-back {
+      background: linear-gradient(145deg, #1E40AF 0%, #2563EB 60%, #1D4ED8 100%);
+      border: 4px solid #FACC15;
+      color: white;
+      overflow: hidden;
+    }
+
+    .card-back::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 2px dashed rgba(250, 204, 21, 0.55);
+      border-radius: 0.9rem;
+      pointer-events: none;
+    }
+
+    /* Card Front */
+    .card-front {
+      background: #FFFFFF;
+      border: 4px solid #3B82F6;
+      transform: rotateY(180deg);
+      padding: 0.65rem;
+    }
+
+    .card-matched .card-front {
+      border-color: #16A34A;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0FDF4 100%);
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.25), 0 10px 25px -5px rgba(22, 163, 74, 0.3);
+    }
+
+    /* Bouncy Game Buttons */
+    .btn-game {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+    }
+    .btn-game:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.22);
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    /* Floating Animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* Match Celebration Pulse */
+    @keyframes matchBounce {
+      0% { transform: rotateY(180deg) scale(1); }
+      50% { transform: rotateY(180deg) scale(1.08); }
+      100% { transform: rotateY(180deg) scale(1); }
+    }
+    .card-matched .card-inner {
+      animation: matchBounce 0.5s ease-out;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFF6FF;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #93C5FD;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3B82F6;
+    }
+
+    /* Print Styles for Offline Cards */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      body {
+        background: white !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 0 !important;
+      }
+      .print-page-break {
+        page-break-after: always;
+        break-after: page;
+      }
+      .print-card-box {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-nusantara flex flex-col min-h-screen">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-amber-400 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Home Button -->
+      <button onclick="navigateTo('splash')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-red-600 via-amber-500 to-blue-600 p-0.5 shadow-md group-hover:scale-105 transition">
+          <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center">
+            <!-- Mini Garuda / Nusantara Emblem SVG -->
+            <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="28" fill="#FEF3C7" stroke="#D97706" stroke-width="3"/>
+              <path d="M14 28C18 18 28 16 32 22C36 16 46 18 50 28C45 32 39 31 32 38C25 31 19 32 14 28Z" fill="#F59E0B"/>
+              <circle cx="32" cy="24" r="5" fill="#DC2626"/>
+              <path d="M22 42L32 34L42 42L32 50L22 42Z" fill="#1D4ED8"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <span class="font-display font-bold text-lg sm:text-xl text-blue-800 tracking-wide block leading-tight">MISI BHINNEKA</span>
+          <span class="text-xs font-bold text-orange-600 hidden sm:block">Pendidikan Pancasila • Kelas IV SD</span>
+        </div>
+      </button>
+
+      <!-- Quick Menu Actions -->
+      <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button onclick="navigateTo('splash')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
+          🏠 Beranda
+        </button>
+        <button onclick="navigateTo('info')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 text-amber-800 hover:bg-amber-100 transition">
+          📚 CP & TP
+        </button>
+        <button onclick="navigateTo('guide')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-green-50 text-green-700 hover:bg-green-100 transition">
+          ❓ Petunjuk
+        </button>
+        <button onclick="navigateTo('levels')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-orange-50 text-orange-700 hover:bg-orange-100 transition">
+          🗺️ Pilih Level
+        </button>
+        <button onclick="navigateTo('printable')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
+          🖨️ Kartu Cetak
+        </button>
+        <button onclick="navigateTo('teacher')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 text-white hover:bg-purple-700 shadow-sm transition">
+          👩‍🏫 Ruang Guru
+        </button>
+        <button id="sound-toggle-btn" onclick="toggleSound()" title="Suara Efek" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+          🔊
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main id="app-container" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white/90 border-t-2 border-blue-200 py-4 px-4 text-center text-sm text-slate-600 no-print">
+    <p class="font-bold text-blue-900">“KENALI PERBEDAAN, HARGAI KEBERAGAMAN, DAN JAGA PERSATUAN INDONESIA. BHINNEKA TUNGGAL IKA!”</p>
+    <p class="text-xs mt-1">Media Pembelajaran Interaktif Pendidikan Pancasila • Fase B Kelas IV Sekolah Dasar</p>
+  </footer>
+
+  <!-- EDUCATIONAL FEEDBACK MODAL (MATCH FOUND) -->
+  <div id="match-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full border-4 border-green-500 shadow-2xl overflow-hidden transform transition-all scale-100">
+      <div class="bg-gradient-to-r from-green-500 to-emerald-600 px-6 py-4 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🎉</span>
+          <h3 id="match-modal-badge" class="font-display text-xl font-bold">BENAR! +100 POIN</h3>
+        </div>
+        <span class="text-xs font-extrabold bg-white/25 px-3 py-1 rounded-full">Pasangan Ditemukan</span>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="flex items-center justify-center gap-3 bg-green-50 p-4 rounded-2xl border-2 border-green-200">
+          <div id="match-card-a-preview" class="flex-1 text-center font-extrabold text-blue-900 text-base"></div>
+          <div class="w-10 h-10 rounded-full bg-green-500 text-white flex items-center justify-center font-bold shrink-0">↔</div>
+          <div id="match-card-b-preview" class="flex-1 text-center font-extrabold text-orange-800 text-base"></div>
+        </div>
+
+        <div class="space-y-2.5 text-sm sm:text-base">
+          <div class="bg-blue-50 p-3.5 rounded-2xl border border-blue-200">
+            <p class="font-extrabold text-blue-800 text-xs uppercase tracking-wider mb-1">📖 Penjelasan Materi</p>
+            <p id="match-explanation" class="text-slate-700 font-semibold leading-relaxed"></p>
+          </div>
+          <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
+            <p class="font-extrabold text-amber-800 text-xs uppercase tracking-wider mb-1">💡 Fakta Nusantara & Kehidupan Sehari-hari</p>
+            <p id="match-fact" class="text-slate-700 font-semibold leading-relaxed"></p>
+          </div>
+        </div>
+
+        <button onclick="closeMatchModal()" class="w-full btn-game py-3.5 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-display font-bold text-lg tracking-wide">
+          LANJUTKAN PETUALANGAN ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL COMPLETE & REFLECTION MODAL -->
+  <div id="level-complete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full border-4 border-amber-400 shadow-2xl overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-6 py-5 text-white text-center">
+        <div id="complete-stars" class="text-4xl mb-1 tracking-widest">⭐⭐⭐</div>
+        <h3 class="font-display text-2xl sm:text-3xl font-bold">MISI LEVEL SELESAI!</h3>
+        <p id="complete-level-name" class="text-blue-100 font-bold text-sm mt-1"></p>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-blue-50 p-3 rounded-2xl border-2 border-blue-200">
+            <span class="text-xs font-bold text-blue-600 block">Skor Level</span>
+            <span id="complete-score" class="font-display text-2xl font-bold text-blue-900">0</span>
+          </div>
+          <div class="bg-green-50 p-3 rounded-2xl border-2 border-green-200">
+            <span class="text-xs font-bold text-green-600 block">Bonus Tuntas</span>
+            <span class="font-display text-2xl font-bold text-green-800">+200</span>
+          </div>
+          <div class="bg-orange-50 p-3 rounded-2xl border-2 border-orange-200">
+            <span class="text-xs font-bold text-orange-600 block">Percobaan</span>
+            <span id="complete-attempts" class="font-display text-2xl font-bold text-orange-800">0</span>
+          </div>
+        </div>
+
+        <!-- Civic Disposition Reflection Box -->
+        <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-300 space-y-2">
+          <p class="font-display font-bold text-amber-900 text-base flex items-center gap-2">
+            <span>💭</span> Refleksi Sikap Bhinneka (Wajib Diisi)
+          </p>
+          <p id="reflection-prompt" class="text-sm font-bold text-slate-700"></p>
+          <div id="reflection-options" class="grid grid-cols-1 gap-2 pt-1"></div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button onclick="retryCurrentLevel()" class="flex-1 btn-game py-3 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-display font-bold text-base">
+            🔄 ULANGI LEVEL
+          </button>
+          <button id="next-level-btn" onclick="proceedAfterLevel()" class="flex-1 btn-game py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-display font-bold text-base">
+            LANJUTKAN ▶
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-6 py-3 rounded-2xl shadow-xl font-bold text-white text-sm sm:text-base transition-all duration-300"></div>
+
+  <!-- HIDDEN PRINT AREA FOR OFFLINE CARDS -->
+  <div id="print-area" class="hidden p-8 bg-white"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. SOUND SYNTHESIZER (WEB AUDIO API - NO EXTERNAL FILES NEEDED)
+     *************************************************************************/
+    let soundEnabled = true;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-toggle-btn').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Suara permainan diaktifkan!' : 'Suara permainan dimatikan.', 'bg-blue-600');
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+
+        if (type === 'flip') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(560, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'match') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.38);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        } else if (type === 'wrong') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.linearRampToValueAtTime(210, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else if (type === 'win') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.12);
+            g.gain.setValueAtTime(0.16, now + idx * 0.12);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.12 + 0.35);
+            o.start(now + idx * 0.12);
+            o.stop(now + idx * 0.12 + 0.35);
+          });
+        }
+      } catch (e) {
+        // Ignore audio errors on restricted browsers
+      }
+    }
+
+    /*************************************************************************
+     * 2. CUSTOM 2D INDONESIAN CARTOON SVG ILLUSTRATIONS LIBRARY
+     *************************************************************************/
+    const SVG_LIBRARY = {
+      rumah_gadang: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#FEF3C7"/><path d="M12 45 Q30 48 50 22 Q70 48 88 45 L80 60 L20 60 Z" fill="#DC2626"/><path d="M22 45 Q35 47 50 28 Q65 47 78 45" stroke="#FACC15" stroke-width="3" fill="none"/><rect x="24" y="58" width="52" height="24" rx="3" fill="#92400E"/><rect x="44" y="64" width="12" height="18" fill="#FDE68A"/><rect x="30" y="64" width="8" height="8" fill="#FDE68A"/><rect x="62" y="64" width="8" height="8" fill="#FDE68A"/><path d="M18 82 H82" stroke="#15803D" stroke-width="5" stroke-linecap="round"/></svg>`,
+      rumah_joglo: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#DBEAFE"/><path d="M35 24 L65 24 L76 42 L24 42 Z" fill="#B45309"/><path d="M24 42 L76 42 L90 56 L10 56 Z" fill="#D97706"/><rect x="22" y="56" width="56" height="24" fill="#FEF3C7" stroke="#92400E" stroke-width="2"/><line x1="34" y1="56" x2="34" y2="80" stroke="#78350F" stroke-width="4"/><line x1="66" y1="56" x2="66" y2="80" stroke="#78350F" stroke-width="4"/><rect x="44" y="62" width="12" height="18" fill="#92400E"/><path d="M14 82 H86" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/></svg>`,
+      rumah_tongkonan: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#DCFCE7"/><path d="M14 26 Q50 54 86 26 L76 52 L24 52 Z" fill="#78350F"/><path d="M18 30 Q50 52 82 30" stroke="#DC2626" stroke-width="3" fill="none"/><rect x="28" y="52" width="44" height="18" fill="#FDE68A" stroke="#78350F" stroke-width="2"/><line x1="33" y1="70" x2="33" y2="84" stroke="#78350F" stroke-width="4"/><line x1="50" y1="70" x2="50" y2="84" stroke="#78350F" stroke-width="4"/><line x1="67" y1="70" x2="67" y2="84" stroke="#78350F" stroke-width="4"/></svg>`,
+      rumah_honai: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#FFEDD5"/><path d="M20 55 C20 22, 80 22, 80 55 Z" fill="#D97706"/><path d="M24 55 C24 28, 76 28, 76 55" stroke="#92400E" stroke-width="2" fill="none"/><rect x="26" y="55" width="48" height="27" rx="4" fill="#B45309"/><path d="M43 82 V66 A7 7 0 0 1 57 66 V82 Z" fill="#451A03"/><path d="M16 83 H84" stroke="#15803D" stroke-width="5" stroke-linecap="round"/></svg>`,
+      rumah_sasak: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#E0F2FE"/><path d="M50 18 C28 32, 20 52, 16 66 L84 66 C80 52, 72 32, 50 18 Z" fill="#A16207"/><rect x="26" y="66" width="48" height="16" fill="#78350F"/><rect x="44" y="68" width="12" height="14" fill="#FDE68A"/><path d="M14 83 H86" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/></svg>`,
+      pakaian_adat: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#FCE7F3"/><circle cx="50" cy="30" r="13" fill="#FDBA74"/><path d="M36 22 Q50 10 64 22" fill="#FACC15" stroke="#B45309" stroke-width="2"/><path d="M30 46 L70 46 L76 84 L24 84 Z" fill="#DC2626"/><path d="M38 46 L50 64 L62 46" fill="#FACC15"/><circle cx="45" cy="29" r="2" fill="#1E293B"/><circle cx="55" cy="29" r="2" fill="#1E293B"/><path d="M46 34 Q50 38 54 34" stroke="#1E293B" stroke-width="2" fill="none"/></svg>`,
+      hewan_komodo: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#ECFCCB"/><ellipse cx="52" cy="54" rx="28" ry="13" fill="#65A30D"/><circle cx="24" cy="48" r="9" fill="#4D7C0F"/><path d="M78 54 Q92 48 90 64 Q82 62 76 58" fill="#4D7C0F"/><line x1="34" y1="64" x2="30" y2="76" stroke="#365314" stroke-width="5" stroke-linecap="round"/><line x1="64" y1="64" x2="68" y2="76" stroke="#365314" stroke-width="5" stroke-linecap="round"/><path d="M15 49 L8 46 M15 49 L8 52" stroke="#DC2626" stroke-width="2"/><circle cx="22" cy="46" r="2" fill="#FFF"/></svg>`,
+      hewan_cenderawasih: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#FEF9C3"/><circle cx="38" cy="36" r="10" fill="#FACC15"/><ellipse cx="52" cy="48" rx="16" ry="11" fill="#B45309"/><path d="M64 52 Q88 38 92 64" stroke="#F97316" stroke-width="4" fill="none"/><path d="M64 55 Q86 52 88 76" stroke="#FACC15" stroke-width="4" fill="none"/><polygon points="28,36 20,39 28,41" fill="#F97316"/><circle cx="36" cy="34" r="2" fill="#1E293B"/></svg>`,
+      alat_musik: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#E0E7FF"/><rect x="22" y="24" width="56" height="6" rx="3" fill="#92400E"/><rect x="22" y="72" width="56" height="6" rx="3" fill="#92400E"/><rect x="30" y="18" width="8" height="64" rx="3" fill="#F59E0B"/><rect x="46" y="24" width="8" height="58" rx="3" fill="#FBBF24"/><rect x="62" y="32" width="8" height="50" rx="3" fill="#F59E0B"/></svg>`,
+      tarian_daerah: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#FFEDD5"/><circle cx="50" cy="28" r="11" fill="#FDBA74"/><path d="M36 20 L50 10 L64 20 Z" fill="#FACC15"/><path d="M22 44 Q38 36 50 46 Q62 36 78 44" stroke="#FDBA74" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M36 46 L64 46 L70 82 L30 82 Z" fill="#EA580C"/><circle cx="20" cy="44" r="5" fill="#FACC15"/><circle cx="80" cy="44" r="5" fill="#FACC15"/></svg>`,
+      makanan_khas: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#FEE2E2"/><ellipse cx="50" cy="64" rx="34" ry="14" fill="#FFFFFF" stroke="#94A3B8" stroke-width="3"/><circle cx="42" cy="56" r="10" fill="#92400E"/><circle cx="58" cy="56" r="10" fill="#B45309"/><circle cx="50" cy="48" r="9" fill="#78350F"/><path d="M38 34 Q42 26 38 20 M52 32 Q56 24 52 18" stroke="#94A3B8" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+      garuda_bendera: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#EFF6FF"/><rect x="24" y="20" width="54" height="20" fill="#DC2626"/><rect x="24" y="40" width="54" height="20" fill="#FFFFFF"/><rect x="24" y="20" width="54" height="40" stroke="#94A3B8" stroke-width="2" fill="none"/><line x1="24" y1="18" x2="24" y2="84" stroke="#78350F" stroke-width="5" stroke-linecap="round"/></svg>`,
+      anak_beragam: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#DCFCE7"/><circle cx="34" cy="38" r="12" fill="#FDBA74"/><path d="M22 36 C22 22, 46 22, 46 36" fill="#1E293B"/><path d="M20 78 C20 56, 48 56, 48 78 Z" fill="#2563EB"/><circle cx="66" cy="38" r="12" fill="#D97706"/><circle cx="58" cy="28" r="5" fill="#1E293B"/><circle cx="74" cy="28" r="5" fill="#1E293B"/><path d="M52 78 C52 56, 80 56, 80 78 Z" fill="#F97316"/></svg>`,
+      hobi_aktivitas: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#FEF3C7"/><path d="M20 34 L50 42 L50 74 L20 66 Z" fill="#3B82F6"/><path d="M80 34 L50 42 L50 74 L80 66 Z" fill="#60A5FA"/><path d="M24 30 L50 38 L76 30 L76 62 L50 70 L24 62 Z" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.5"/></svg>`,
+      gotong_royong: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#DBEAFE"/><circle cx="30" cy="34" r="9" fill="#FDBA74"/><circle cx="50" cy="30" r="9" fill="#D97706"/><circle cx="70" cy="34" r="9" fill="#FDBA74"/><path d="M18 76 C18 52, 42 52, 42 76 Z" fill="#16A34A"/><path d="M38 76 C38 48, 62 48, 62 76 Z" fill="#F59E0B"/><path d="M58 76 C58 52, 82 52, 82 76 Z" fill="#DC2626"/><path d="M24 54 L50 48 L76 54" stroke="#78350F" stroke-width="4" stroke-linecap="round"/></svg>`,
+      toleransi_hati: `<svg viewBox="0 0 100 100" class="w-16 h-16 mx-auto"><rect width="100" height="100" rx="18" fill="#FCE7F3"/><path d="M50 78 C20 58, 16 32, 34 24 C44 20, 50 30, 50 30 C50 30, 56 20, 66 24 C84 32, 80 58, 50 78 Z" fill="#EF4444"/><path d="M36 48 L46 58 L66 38" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`
+    };
+
+    /*************************************************************************
+     * 3. QUESTION BANK (100 PAIRS TOTAL: 20 PAIRS PER LEVEL x 5 LEVELS)
+     *************************************************************************/
+    const LEVEL_META = [
+      {
+        id: 1,
+        title: "Jelajah Identitas Nusantara",
+        tp: "TP 3.1 (Kenali Identitas)",
+        desc: "Mengenal rumah adat, pakaian daerah, bahasa, alat musik, dan identitas budaya Indonesia.",
+        pairsCount: 3, // Sangat Mudah: 3 pasang (6 kartu)
+        difficultyLabel: "Sangat Mudah • 3 Pasang (6 Kartu)",
+        icon: "rumah_gadang",
+        color: "from-blue-500 to-cyan-500",
+        reflectionPrompt: "Setelah mengenal berbagai rumah adat dan budaya Nusantara, bagaimana sikapmu jika bertemu teman dari daerah berbeda?",
+        reflectionOptions: [
+          "Menghormati dan senang belajar mengenal budaya daerah teman.",
+          "Menganggap budaya daerah sendiri paling hebat.",
+          "Tidak mau berteman karena bahasanya berbeda."
+        ],
+        correctReflection: 0
+      },
+      {
+        id: 2,
+        title: "Kenali Keunikan Diri dan Teman",
+        tp: "TP 3.2 (Ciri Fisik dan Nonfisik)",
+        desc: "Membedakan karakteristik fisik (rambut, postur) dan nonfisik (hobi, sifat, kebiasaan).",
+        pairsCount: 3, // Mudah: 3 pasang (6 kartu)
+        difficultyLabel: "Mudah • 3 Pasang (6 Kartu)",
+        icon: "anak_beragam",
+        color: "from-emerald-500 to-green-600",
+        reflectionPrompt: "Setiap teman memiliki ciri fisik dan hobi yang berbeda-beda. Apa yang sebaiknya kita lakukan?",
+        reflectionOptions: [
+          "Menghargai keunikan setiap teman dan tidak pernah mengejek.",
+          "Menertawakan teman yang berbeda bentuk rambut atau kacamata.",
+          "Hanya bermain dengan teman yang hobinya sama persis."
+        ],
+        correctReflection: 0
+      },
+      {
+        id: 3,
+        title: "Petualangan Kelompok Keberagaman",
+        tp: "TP 3.3 (Kelompokkan Keberagaman)",
+        desc: "Mengelompokkan contoh keberagaman di lingkungan rumah dan sekolah secara tepat.",
+        pairsCount: 4, // Sedang: 4 pasang (8 kartu)
+        difficultyLabel: "Sedang • 4 Pasang (8 Kartu)",
+        icon: "gotong_royong",
+        color: "from-amber-500 to-orange-500",
+        reflectionPrompt: "Di sekolah dan rumah terdapat beragam kebiasaan dan tradisi. Bagaimana manfaat keberagaman tersebut?",
+        reflectionOptions: [
+          "Memperkaya pengetahuan kita dan melatih sikap saling menghormati.",
+          "Membuat kegiatan belajar menjadi terganggu.",
+          "Menjadi alasan untuk saling bertengkar."
+        ],
+        correctReflection: 0
+      },
+      {
+        id: 4,
+        title: "Misi Persatuan dan Hidup Rukun",
+        tp: "TP 3.4 (Hidup Rukun)",
+        desc: "Menganalisis manfaat sikap hidup rukun di tengah perbedaan dalam kehidupan sehari-hari.",
+        pairsCount: 4, // Sedang: 4 pasang (8 kartu)
+        difficultyLabel: "Sedang • 4 Pasang (8 Kartu)",
+        icon: "garuda_bendera",
+        color: "from-red-500 to-rose-600",
+        reflectionPrompt: "Mengapa kita harus menjaga kerukunan saat bekerja kelompok bersama teman yang berbeda agama atau suku?",
+        reflectionOptions: [
+          "Agar pekerjaan cepat selesai, suasana nyaman, dan persatuan terjaga.",
+          "Supaya dipuji oleh guru saja.",
+          "Agar teman lain mengerjakan semua tugas kita."
+        ],
+        correctReflection: 0
+      },
+      {
+        id: 5,
+        title: "Penguasa Bhinneka Tunggal Ika",
+        tp: "TP 3.5 (Sikap Bhinneka)",
+        desc: "Menerapkan sikap toleransi, empati, dan penghormatan terhadap keberagaman bangsa.",
+        pairsCount: 6, // Tantangan Akhir: 6 pasang (12 kartu)
+        difficultyLabel: "Tantangan Akhir • 6 Pasang (12 Kartu)",
+        icon: "toleransi_hati",
+        color: "from-purple-600 to-indigo-600",
+        reflectionPrompt: "Apa makna semboyan 'Bhinneka Tunggal Ika' dalam pergaulanmu di sekolah dan rumah?",
+        reflectionOptions: [
+          "Walaupun berbeda-beda suku, agama, dan budaya, kita tetap satu saudara sebangsa.",
+          "Semua orang harus memiliki pakaian dan bahasa yang sama.",
+          "Perbedaan membuat kita harus berpisah kelompok."
+        ],
+        correctReflection: 0
+      }
+    ];
+
+    // Default 100 Pairs Bank (20 per level)
+    const DEFAULT_QUESTION_BANK = {
+      1: [
+        { id: "L1_01", cardA: { text: "Rumah Gadang", svg: "rumah_gadang" }, cardB: { text: "Sumatera Barat" }, explanation: "Rumah Gadang adalah rumah adat masyarakat Minangkabau yang berasal dari Sumatera Barat.", fact: "Atapnya yang melengkung runcing disebut Gonjong, menyerupai tanduk kerbau." },
+        { id: "L1_02", cardA: { text: "Rumah Joglo", svg: "rumah_joglo" }, cardB: { text: "Jawa Tengah" }, explanation: "Rumah Joglo merupakan rumah adat tradisional masyarakat Jawa Tengah dan Yogyakarta.", fact: "Rumah Joglo memiliki empat tiang utama di tengah yang disebut Saka Guru." },
+        { id: "L1_03", cardA: { text: "Rumah Tongkonan", svg: "rumah_tongkonan" }, cardB: { text: "Sulawesi Selatan" }, explanation: "Rumah Tongkonan adalah rumah adat suku Toraja di Provinsi Sulawesi Selatan.", fact: "Bentuk atap Tongkonan melengkung seperti perahu dan dihiasi ukiran khas Toraja." },
+        { id: "L1_04", cardA: { text: "Rumah Honai", svg: "rumah_honai" }, cardB: { text: "Papua" }, explanation: "Rumah Honai adalah rumah adat berbentuk bulat beratap jerami dari Papua.", fact: "Bentuk bulat dan tanpa jendela membantu menjaga kehangatan di daerah pegunungan Papua." },
+        { id: "L1_05", cardA: { text: "Rumah Adat Sasak (Bale Tani)", svg: "rumah_sasak" }, cardB: { text: "Nusa Tenggara Barat" }, explanation: "Bale Tani adalah rumah adat suku Sasak di Pulau Lombok, Nusa Tenggara Barat.", fact: "Atapnya terbuat dari alang-alang kering yang membuat ruangan sejuk saat siang hari." },
+        { id: "L1_06", cardA: { text: "Bahasa Sunda", svg: "anak_beragam" }, cardB: { text: "Jawa Barat" }, explanation: "Bahasa Sunda merupakan bahasa daerah yang digunakan oleh masyarakat di Jawa Barat.", fact: "Menyapa dengan ramah memakai 'Wilujeng Enjing' menunjukkan kesantunan budaya Sunda." },
+        { id: "L1_07", cardA: { text: "Bahasa Sasak", svg: "anak_beragam" }, cardB: { text: "Pulau Lombok (NTB)" }, explanation: "Bahasa Sasak digunakan oleh masyarakat suku Sasak di Pulau Lombok, NTB.", fact: "Indonesia memiliki lebih dari 700 bahasa daerah yang memperkaya budaya nasional." },
+        { id: "L1_08", cardA: { text: "Kain Ulos", svg: "pakaian_adat" }, cardB: { text: "Suku Batak (Sumatera Utara)" }, explanation: "Ulos adalah kain tenun tradisional kebanggaan masyarakat suku Batak dari Sumatera Utara.", fact: "Ulos melambangkan kasih sayang, kehangatan, dan doa restu dalam acara adat." },
+        { id: "L1_09", cardA: { text: "Baju Bodo", svg: "pakaian_adat" }, cardB: { text: "Suku Bugis-Makassar" }, explanation: "Baju Bodo merupakan pakaian adat tradisional perempuan suku Bugis dan Makassar, Sulawesi Selatan.", fact: "Baju Bodo dikenal sebagai salah satu busana tradisional tertua di Nusantara." },
+        { id: "L1_10", cardA: { text: "Alat Musik Angklung", svg: "alat_musik" }, cardB: { text: "Terbuat dari Bambu (Jawa Barat)" }, explanation: "Angklung adalah alat musik tradisional dari Jawa Barat yang dimainkan dengan cara digoyangkan.", fact: "Angklung telah diakui UNESCO sebagai Warisan Budaya Takbenda Dunia." },
+        { id: "L1_11", cardA: { text: "Alat Musik Sasando", svg: "alat_musik" }, cardB: { text: "Pulau Rote (NTT)" }, explanation: "Sasando adalah alat musik petik tradisional yang berasal dari Pulau Rote, Nusa Tenggara Timur.", fact: "Wadah resonansi Sasando terbuat dari anyaman daun lontar yang unik." },
+        { id: "L1_12", cardA: { text: "Alat Musik Tifa", svg: "alat_musik" }, cardB: { text: "Papua dan Maluku" }, explanation: "Tifa adalah alat musik pukul berbentuk tabung yang berasal dari Papua dan Maluku.", fact: "Tifa sering dimainkan untuk mengiringi tarian penyambutan tamu." },
+        { id: "L1_13", cardA: { text: "Tari Saman", svg: "tarian_daerah" }, cardB: { text: "Provinsi Aceh" }, explanation: "Tari Saman adalah tarian tradisional masyarakat Gayo dari Provinsi Aceh.", fact: "Tari Saman terkenal karena kekompakan tepukan tangan dan gerakan cepat penarinya." },
+        { id: "L1_14", cardA: { text: "Tari Kecak", svg: "tarian_daerah" }, cardB: { text: "Provinsi Bali" }, explanation: "Tari Kecak merupakan seni tari tradisional terkenal yang berasal dari Bali.", fact: "Tari Kecak tidak memakai alat musik, melainkan paduan suara 'cak-cak-cak' dari puluhan penari." },
+        { id: "L1_15", cardA: { text: "Tari Gendang Beleq", svg: "tarian_daerah" }, cardB: { text: "Lombok (Nusa Tenggara Barat)" }, explanation: "Tari Gendang Beleq adalah kesenian tradisional suku Sasak yang menggunakan gendang berukuran besar.", fact: "Dahulu Gendang Beleq dimainkan untuk menyemangati prajurit dan kini untuk menyambut tamu." },
+        { id: "L1_16", cardA: { text: "Rendang", svg: "makanan_khas" }, cardB: { text: "Makanan Khas Sumatera Barat" }, explanation: "Rendang adalah masakan daging berbumbu rempah khas Minangkabau, Sumatera Barat.", fact: "Kekayaan kuliner Nusantara menunjukkan keanekaragaman hasil alam Indonesia." },
+        { id: "L1_17", cardA: { text: "Papeda", svg: "makanan_khas" }, cardB: { text: "Makanan Khas Papua & Maluku" }, explanation: "Papeda adalah makanan pokok berupa bubur sagu khas masyarakat Papua dan Maluku.", fact: "Papeda biasanya disajikan bersama kuah ikan kuning yang lezat dan bergizi." },
+        { id: "L1_18", cardA: { text: "Komodo", svg: "hewan_komodo" }, cardB: { text: "Satwa Endemik NTT" }, explanation: "Komodo adalah kadal terbesar di dunia yang hidup asli di Pulau Komodo, Nusa Tenggara Timur.", fact: "Menjaga kelestarian satwa khas Indonesia adalah wujud cinta tanah air." },
+        { id: "L1_19", cardA: { text: "Burung Cenderawasih", svg: "hewan_cenderawasih" }, cardB: { text: "Satwa Khas Papua" }, explanation: "Cenderawasih dijuluki 'Burung Surga' karena keindahan bulunya yang berasal dari Papua.", fact: "Cenderawasih menjadi kebanggaan dan identitas alam Papua." },
+        { id: "L1_20", cardA: { text: "Bhinneka Tunggal Ika", svg: "garuda_bendera" }, cardB: { text: "Berbeda-beda Tetapi Tetap Satu" }, explanation: "Semboyan Bhinneka Tunggal Ika tertulis pada pita yang dicengkeram burung Garuda Pancasila.", fact: "Semboyan ini diambil dari Kitab Sutasoma karya Mpu Tantular." }
+      ],
+      2: [
+        { id: "L2_01", cardA: { text: "Rambut Keriting atau Lurus", svg: "anak_beragam" }, cardB: { text: "Karakteristik Fisik" }, explanation: "Bentuk rambut merupakan contoh karakteristik fisik yang dapat dilihat secara langsung.", fact: "Semua jenis rambut indah dan merupakan anugerah Tuhan yang patut disyukuri." },
+        { id: "L2_02", cardA: { text: "Menggunakan Kacamata", svg: "anak_beragam" }, cardB: { text: "Karakteristik Fisik" }, explanation: "Penampilan seperti memakai kacamata termasuk ciri fisik seseorang.", fact: "Kita tidak boleh mengejek teman yang memakai kacamata." },
+        { id: "L2_03", cardA: { text: "Tinggi Badan Berbeda", svg: "anak_beragam" }, cardB: { text: "Karakteristik Fisik" }, explanation: "Perbedaan tinggi badan antar teman adalah bagian dari keragaman ciri fisik.", fact: "Di barisan upacara, kita saling menghormati teman yang lebih tinggi maupun lebih pendek." },
+        { id: "L2_04", cardA: { text: "Warna Kulit Sawo Matang & Kuning Langsat", svg: "anak_beragam" }, cardB: { text: "Karakteristik Fisik" }, explanation: "Warna kulit masyarakat Indonesia sangat beragam dan semuanya setara.", fact: "Perbedaan warna kulit membuat bangsa Indonesia semakin kaya dan indah." },
+        { id: "L2_05", cardA: { text: "Bentuk Mata Sipit atau Bulat", svg: "anak_beragam" }, cardB: { text: "Karakteristik Fisik" }, explanation: "Bentuk wajah dan mata adalah ciri fisik alami yang dibawa sejak lahir.", fact: "Menghargai ciri fisik teman adalah wujud sikap santun anak Indonesia." },
+        { id: "L2_06", cardA: { text: "Gemar Membaca Buku", svg: "hobi_aktivitas" }, cardB: { text: "Hobi / Kegemaran" }, explanation: "Membaca buku adalah kegiatan yang disukai seseorang pada waktu luang (hobi).", fact: "Membaca buku menambah wawasan kita tentang keragaman Nusantara." },
+        { id: "L2_07", cardA: { text: "Suka Menggambar & Melukis", svg: "hobi_aktivitas" }, cardB: { text: "Hobi / Kegemaran" }, explanation: "Menggambar termasuk karakteristik nonfisik berupa bakat dan hobi.", fact: "Kita bisa mengapresiasi gambar karya teman dengan memberikan pujian tulus." },
+        { id: "L2_08", cardA: { text: "Gemar Bermain Sepak Bola", svg: "hobi_aktivitas" }, cardB: { text: "Hobi / Kegemaran" }, explanation: "Olahraga sepak bola adalah contoh kegemaran atau minat di bidang olahraga.", fact: "Bermain sepak bola bersama melatih kekompakan dan sportivitas." },
+        { id: "L2_09", cardA: { text: "Suka Menari Tarian Daerah", svg: "tarian_daerah" }, cardB: { text: "Hobi / Kegemaran" }, explanation: "Menari merupakan kegemaran positif yang sekaligus melestarikan budaya bangsa.", fact: "Baik anak laki-laki maupun perempuan dapat mempelajari seni tari tradisional." },
+        { id: "L2_10", cardA: { text: "Gemar Memainkan Alat Musik", svg: "alat_musik" }, cardB: { text: "Hobi / Kegemaran" }, explanation: "Bermain musik adalah minat yang menunjukkan keragaman bakat antar teman.", fact: "Berbagai alat musik jika dimainkan bersama akan menghasilkan harmoni indah." },
+        { id: "L2_11", cardA: { text: "Senang Membantu Teman", svg: "gotong_royong" }, cardB: { text: "Sifat / Sikap Positif" }, explanation: "Suka menolong adalah karakter nonfisik berupa sifat mulia seseorang.", fact: "Sifat penolong membuat kita memiliki banyak sahabat di sekolah." },
+        { id: "L2_12", cardA: { text: "Sifat Jujur dan Dapat Dipercaya", svg: "toleransi_hati" }, cardB: { text: "Sifat / Karakter Nonfisik" }, explanation: "Kejujuran tidak terlihat dari bentuk tubuh, melainkan dari perilaku sehari-hari.", fact: "Anak yang jujur akan selalu dihormati oleh guru dan teman-teman." },
+        { id: "L2_13", cardA: { text: "Ramah dan Sopan Santun", svg: "anak_beragam" }, cardB: { text: "Sifat / Karakter Nonfisik" }, explanation: "Keramahan adalah sifat terpuji yang mencerminkan kepribadian bangsa Indonesia.", fact: "Menyapa teman dengan senyuman mempererat persahabatan." },
+        { id: "L2_14", cardA: { text: "Sifat Sabar dan Tidak Pemarah", svg: "toleransi_hati" }, cardB: { text: "Sifat / Karakter Nonfisik" }, explanation: "Kesabaran merupakan karakteristik nonfisik yang membantu menyelesaikan masalah dengan damai.", fact: "Saat berdiskusi kelompok, kesabaran membuat semua pendapat dapat didengar." },
+        { id: "L2_15", cardA: { text: "Disiplin Datang Tepat Waktu", svg: "hobi_aktivitas" }, cardB: { text: "Kebiasaan Positif" }, explanation: "Datang ke sekolah tepat waktu adalah contoh kebiasaan baik dalam keseharian.", fact: "Kebiasaan disiplin membantu kita meraih cita-cita." },
+        { id: "L2_16", cardA: { text: "Rajin Belajar Setiap Hari", svg: "hobi_aktivitas" }, cardB: { text: "Kebiasaan Positif" }, explanation: "Belajar dengan tekun merupakan kebiasaan nonfisik yang sangat bermanfaat.", fact: "Kita bisa belajar bersama teman untuk saling membantu memahami pelajaran." },
+        { id: "L2_17", cardA: { text: "Merapikan Tempat Tidur Sendiri", svg: "rumah_joglo" }, cardB: { text: "Kebiasaan Mandiri di Rumah" }, explanation: "Merapikan kamar adalah kebiasaan baik yang melatih kemandirian anak.", fact: "Membantu merapikan rumah meringankan tugas orang tua." },
+        { id: "L2_18", cardA: { text: "Gemar Berbagi Bekal Makanan", svg: "makanan_khas" }, cardB: { text: "Sikap Pemurah" }, explanation: "Berbagi dengan teman adalah sikap terpuji yang menumbuhkan rasa peduli.", fact: "Berbagi makanan membuat hubungan pertemanan semakin akrab." },
+        { id: "L2_19", cardA: { text: "Berani Bertanya di Kelas", svg: "anak_beragam" }, cardB: { text: "Karakter Percaya Diri" }, explanation: "Keberanian menyampaikan pendapat adalah karakter nonfisik yang perlu dilatih.", fact: "Setiap siswa berhak bertanya dan dihargai pendapatnya." },
+        { id: "L2_20", cardA: { text: "Suka Bekerja Sama dalam Tim", svg: "gotong_royong" }, cardB: { text: "Sikap Kooperatif" }, explanation: "Kemampuan bekerja sama adalah karakter nonfisik penting dalam kehidupan bermasyarakat.", fact: "Kerja sama membuat tugas berat terasa lebih ringan." }
+      ],
+      3: [
+        { id: "L3_01", cardA: { text: "Memasak Makanan Khas Bersama Keluarga", svg: "makanan_khas" }, cardB: { text: "Keberagaman Kebiasaan di Rumah" }, explanation: "Setiap keluarga memiliki kebiasaan dan menu masakan kesukaan yang beragam.", fact: "Membantu orang tua di dapur mempererat keharmonisan keluarga." },
+        { id: "L3_02", cardA: { text: "Berbicara Bahasa Daerah di Rumah", svg: "anak_beragam" }, cardB: { text: "Keberagaman Bahasa" }, explanation: "Penggunaan bahasa daerah bersama keluarga melestarikan bahasa ibu Nusantara.", fact: "Di sekolah kita memakai Bahasa Indonesia agar semua teman saling mengerti." },
+        { id: "L3_03", cardA: { text: "Memakai Pakaian Adat saat Hari Kartini", svg: "pakaian_adat" }, cardB: { text: "Keberagaman Budaya di Sekolah" }, explanation: "Perayaan hari besar di sekolah menampilkan kekayaan pakaian adat dari berbagai daerah.", fact: "Semua pakaian adat Indonesia memiliki keindahan dan filosofi masing-masing." },
+        { id: "L3_04", cardA: { text: "Diskusi Kelompok dengan Teman Sebangku", svg: "gotong_royong" }, cardB: { text: "Keberagaman Pendapat di Sekolah" }, explanation: "Dalam kerja kelompok, setiap siswa membawa ide dan pemikiran yang berbeda.", fact: "Perbedaan ide membuat hasil diskusi menjadi lebih lengkap dan kreatif." },
+        { id: "L3_05", cardA: { text: "Teman Memilih Ekstrakurikuler Berbeda", svg: "hobi_aktivitas" }, cardB: { text: "Keberagaman Minat dan Bakat" }, explanation: "Di sekolah ada yang ikut pramuka, tari, melukis, maupun olahraga.", fact: "Keberagaman bakat membuat sekolah memiliki banyak prestasi." },
+        { id: "L3_06", cardA: { text: "Perayaan Idulfitri, Natal, Nyepi, Waisak, Imlek", svg: "toleransi_hati" }, cardB: { text: "Keberagaman Agama dan Kepercayaan" }, explanation: "Indonesia mengakui enam agama resmi dengan perayaan hari besar yang beragam.", fact: "Saling mengucapkan selamat dan menghormati ibadah teman menjaga kerukunan." },
+        { id: "L3_07", cardA: { text: "Piket Membersihkan Kelas Bersama", svg: "gotong_royong" }, cardB: { text: "Kerja Sama di Lingkungan Sekolah" }, explanation: "Jadwal piket menyatukan siswa dari berbagai latar belakang untuk menjaga kebersihan.", fact: "Kelas yang bersih membuat seluruh siswa belajar dengan nyaman." },
+        { id: "L3_08", cardA: { text: "Teman Sekelas Berasal dari Berbagai Suku", svg: "anak_beragam" }, cardB: { text: "Keberagaman Suku Bangsa" }, explanation: "Di satu kelas bisa terdapat teman bersuku Jawa, Sasak, Sunda, Batak, Bugis, maupun Papua.", fact: "Keberagaman suku di kelas adalah cerminan miniaturnya Indonesia." },
+        { id: "L3_09", cardA: { text: "Bermain Congklak, Gobak Sodor, dan Egrang", svg: "hobi_aktivitas" }, cardB: { text: "Keberagaman Permainan Tradisional" }, explanation: "Permainan tradisional daerah merupakan bagian dari warisan budaya di lingkungan bermain.", fact: "Permainan tradisional melatih ketangkasan sekaligus kebersamaan tanpa gawai." },
+        { id: "L3_10", cardA: { text: "Membawa Bekal Gudeg, Pempek, dan Ayam Taliwang", svg: "makanan_khas" }, cardB: { text: "Keberagaman Kuliner Nusantara" }, explanation: "Bekal makanan siswa sering mencerminkan cita rasa khas daerah asal keluarganya.", fact: "Mengenal makanan daerah teman menambah rasa syukur atas kekayaan alam Indonesia." },
+        { id: "L3_11", cardA: { text: "Pembagian Tugas Membersihkan Rumah", svg: "rumah_joglo" }, cardB: { text: "Kerja Sama di Lingkungan Rumah" }, explanation: "Ayah, ibu, dan anak memiliki peran berbeda saat bergotong royong merapikan rumah.", fact: "Bekerja sama di rumah melatih tanggung jawab sejak dini." },
+        { id: "L3_12", cardA: { text: "Ayah dan Ibu Berasal dari Daerah Berbeda", svg: "anak_beragam" }, cardB: { text: "Keberagaman Budaya dalam Keluarga" }, explanation: "Banyak keluarga di Indonesia memiliki perpaduan dua budaya daerah yang berbeda.", fact: "Anak-anak dapat belajar dua bahasa dan tradisi daerah sekaligus." },
+        { id: "L3_13", cardA: { text: "Menyanyikan Lagu Daerah di Pelajaran Seni", svg: "alat_musik" }, cardB: { text: "Keberagaman Seni Musik Sekolah" }, explanation: "Lagu-lagu seperti Apuse, Gundul Pacul, dan Ampar-Ampar Pisang dipelajari di sekolah.", fact: "Menyanyikan lagu daerah menumbuhkan rasa cinta pada budaya bangsa." },
+        { id: "L3_14", cardA: { text: "Berdoa Sesuai Keyakinan Sebelum Belajar", svg: "toleransi_hati" }, cardB: { text: "Keberagaman Cara Beribadah" }, explanation: "Setiap siswa berdoa menurut agama dan kepercayaannya dengan khusyuk.", fact: "Suasana tenang saat berdoa adalah bentuk penghormatan terhadap keyakinan teman." },
+        { id: "L3_15", cardA: { text: "Membaca Buku Cerita Rakyat Nusantara", svg: "hobi_aktivitas" }, cardB: { text: "Keberagaman Sastra & Cerita Daerah" }, explanation: "Cerita seperti Malin Kundang atau Putri Mandalika berasal dari berbagai provinsi.", fact: "Cerita rakyat mengandung pesan moral tentang kebaikan dan budi pekerti." },
+        { id: "L3_16", cardA: { text: "Sifat Kakak yang Tenang & Adik yang Lincah", svg: "anak_beragam" }, cardB: { text: "Keberagaman Karakter di Rumah" }, explanation: "Dalam satu keluarga pun, setiap anggota memiliki sifat dan kesukaan yang unik.", fact: "Saling memahami sifat anggota keluarga menciptakan rumah yang damai." },
+        { id: "L3_17", cardA: { text: "Menjenguk Teman Kelas yang Sedang Sakit", svg: "toleransi_hati" }, cardB: { text: "Kepedulian Sosial di Sekolah" }, explanation: "Seluruh siswa bersatu mendoakan kesembuhan teman tanpa membedakan latar belakang.", fact: "Kepedulian mempererat rasa persaudaraan di sekolah." },
+        { id: "L3_18", cardA: { text: "Lomba Menghias Kelas Bertema Nusantara", svg: "garuda_bendera" }, cardB: { text: "Kreativitas Budaya di Sekolah" }, explanation: "Siswa bekerja sama menghias kelas dengan gambar rumah adat dan peta Indonesia.", fact: "Kegiatan ini menumbuhkan kebanggaan sebagai pelajar Pancasila." },
+        { id: "L3_19", cardA: { text: "Tradisi Makan Bersama Keluarga Besar", svg: "makanan_khas" }, cardB: { text: "Tradisi Kebersamaan di Rumah" }, explanation: "Setiap keluarga memiliki tradisi berkumpul yang mempererat tali silaturahmi.", fact: "Menghormati orang tua dan anggota keluarga adalah nilai luhur bangsa." },
+        { id: "L3_20", cardA: { text: "Upacara Bendera Setiap Hari Senin", svg: "garuda_bendera" }, cardB: { text: "Persatuan Kebangsaan di Sekolah" }, explanation: "Upacara bendera menyatukan seluruh warga sekolah dalam semangat cinta tanah air.", fact: "Bendera Merah Putih adalah simbol pemersatu seluruh rakyat Indonesia." }
+      ],
+      4: [
+        { id: "L4_01", cardA: { text: "Gotong Royong Membersihkan Lingkungan", svg: "gotong_royong" }, cardB: { text: "Pekerjaan Berat Menjadi Ringan" }, explanation: "Jika dikerjakan bersama-sama, pekerjaan yang sulit akan terasa jauh lebih ringan.", fact: "Gotong royong adalah budaya asli Indonesia yang mencerminkan sila ketiga Pancasila." },
+        { id: "L4_02", cardA: { text: "Menghargai Pendapat Teman saat Diskusi", svg: "anak_beragam" }, cardB: { text: "Tercipta Suasana Saling Menghormati" }, explanation: "Mendengarkan pendapat teman tanpa memotong pembicaraan membuat diskusi berjalan damai.", fact: "Setiap orang merasa dihargai ketika pendapatnya didengarkan dengan baik." },
+        { id: "L4_03", cardA: { text: "Bermain Bersama Tanpa Memilih-milih", svg: "hobi_aktivitas" }, cardB: { text: "Mempererat Tali Persahabatan" }, explanation: "Mengajak semua teman bermain membuat tidak ada anak yang merasa kesepian.", fact: "Persahabatan yang tulus lahir dari keterbukaan hati terhadap perbedaan." },
+        { id: "L4_04", cardA: { text: "Membantu Teman yang Terjatuh di Halaman", svg: "toleransi_hati" }, cardB: { text: "Menumbuhkan Rasa Kepedulian" }, explanation: "Segera menolong teman yang kesusahan melatih kepekaan dan empati kita.", fact: "Kebaikan kecil yang kita lakukan akan dibalas dengan kebaikan pula." },
+        { id: "L4_05", cardA: { text: "Bermusyawarah Memilih Ketua Kelas", svg: "gotong_royong" }, cardB: { text: "Menghasilkan Keputusan Bersama" }, explanation: "Musyawarah dilakukan untuk mencapai kesepakatan yang adil bagi semua siswa.", fact: "Musyawarah merupakan pengamalan sila keempat Pancasila." },
+        { id: "L4_06", cardA: { text: "Tidak Mengejek Logat Bicara Teman", svg: "anak_beragam" }, cardB: { text: "Menjaga Perasaan Orang Lain" }, explanation: "Setiap daerah memiliki logat bicara khas yang harus kita hormati dan tidak boleh ditertawakan.", fact: "Menjaga ucapan membuat teman merasa nyaman dan aman di sekolah." },
+        { id: "L4_07", cardA: { text: "Berbagi Tugas dalam Kerja Kelompok", svg: "gotong_royong" }, cardB: { text: "Melatih Tanggung Jawab & Kerja Sama" }, explanation: "Pembagian tugas yang adil membuat setiap anggota kelompok berperan aktif.", fact: "Tugas kelompok selesai tepat waktu karena semua bekerja sama." },
+        { id: "L4_08", cardA: { text: "Menjaga Ketenangan saat Teman Beribadah", svg: "toleransi_hati" }, cardB: { text: "Menjaga Kerukunan Antarumat Beragama" }, explanation: "Memberi kesempatan teman beribadah dengan tenang adalah kunci kerukunan.", fact: "Kerukunan beragama membuat lingkungan sekolah dan masyarakat menjadi damai." },
+        { id: "L4_09", cardA: { text: "Memaafkan Kesalahan Teman dengan Tulus", svg: "toleransi_hati" }, cardB: { text: "Mencegah Terjadinya Pertengkaran" }, explanation: "Saling memaafkan menghilangkan rasa marah dan mengembalikan persahabatan.", fact: "Meminta maaf dan memaafkan adalah tanda anak berjiwa besar." },
+        { id: "L4_10", cardA: { text: "Menolong Tetangga Tanpa Membeda-bedakan", svg: "gotong_royong" }, cardB: { text: "Memperkuat Persatuan Masyarakat" }, explanation: "Bantuan yang diberikan kepada siapa saja memperkuat rasa persaudaraan antarwarga.", fact: "Persatuan membuat masyarakat kuat menghadapi berbagai tantangan." },
+        { id: "L4_11", cardA: { text: "Berbagi Alat Tulis dengan Teman yang Lupa", svg: "hobi_aktivitas" }, cardB: { text: "Memudahkan Kegiatan Belajar Bersama" }, explanation: "Meminjamkan pensil atau penghapus membantu teman tetap dapat mengikuti pelajaran.", fact: "Sikap dermawan menciptakan suasana kelas yang penuh kasih sayang." },
+        { id: "L4_12", cardA: { text: "Menerima Hasil Keputusan Musyawarah", svg: "garuda_bendera" }, cardB: { text: "Menciptakan Ketertiban Bersama" }, explanation: "Setelah keputusan bersama diambil, semua anggota melaksanakannya dengan lapang dada.", fact: "Sikap sportif dalam musyawarah mencegah perpecahan kelompok." },
+        { id: "L4_13", cardA: { text: "Menghormati Adat Istiadat Tetangga", svg: "rumah_gadang" }, cardB: { text: "Terwujudnya Kehidupan Bertetangga Damai" }, explanation: "Menghargai tradisi keluarga lain menciptakan lingkungan tempat tinggal yang rukun.", fact: "Tetangga adalah saudara terdekat kita dalam kehidupan sehari-hari." },
+        { id: "L4_14", cardA: { text: "Antre dengan Tertib di Kantin Sekolah", svg: "anak_beragam" }, cardB: { text: "Menghormati Hak Sesama Teman" }, explanation: "Budaya antre menunjukkan bahwa kita menghargai teman yang datang lebih dulu.", fact: "Ketertiban membuat semua siswa terlayani dengan cepat dan nyaman." },
+        { id: "L4_15", cardA: { text: "Menyapa Guru dan Teman dengan Senyum", svg: "anak_beragam" }, cardB: { text: "Menciptakan Suasana Sekolah Hangat" }, explanation: "Sapaan ramah mencairkan suasana dan menumbuhkan rasa saling menyayangi.", fact: "Sekolah menjadi tempat belajar yang menyenangkan bagi semua." },
+        { id: "L4_16", cardA: { text: "Bekerja Sama Merawat Tanaman Sekolah", svg: "gotong_royong" }, cardB: { text: "Lingkungan Sekolah Menjadi Asri" }, explanation: "Menyiram dan merawat tanaman bersama membuat sekolah hijau dan sejuk.", fact: "Menjaga alam adalah bagian dari menjaga tanah air Indonesia." },
+        { id: "L4_17", cardA: { text: "Mendukung Teman yang Tampil Pentas Seni", svg: "tarian_daerah" }, cardB: { text: "Menumbuhkan Rasa Percaya Diri Teman" }, explanation: "Memberikan tepuk tangan semangat membuat teman berani menampilkan bakat budayanya.", fact: "Dukungan teman sangat berarti bagi keberhasilan bersama." },
+        { id: "L4_18", cardA: { text: "Tidak Menyebarkan Berita Bohong tentang Teman", svg: "toleransi_hati" }, cardB: { text: "Menjaga Kepercayaan dan Persaudaraan" }, explanation: "Berkata jujur dan tidak memfitnah menjaga hubungan pertemanan tetap harmonis.", fact: "Kepercayaan adalah modal utama dalam persahabatan." },
+        { id: "L4_19", cardA: { text: "Saling Mengingatkan dalam Kebaikan", svg: "toleransi_hati" }, cardB: { text: "Tumbuh Bersama Menjadi Anak Berbudi" }, explanation: "Mengingatkan teman dengan kata-kata sopan membantu kita semua menjadi lebih baik.", fact: "Nasihat yang disampaikan dengan lembut lebih mudah diterima." },
+        { id: "L4_20", cardA: { text: "Hidup Rukun di Tengah Perbedaan", svg: "garuda_bendera" }, cardB: { text: "Bangsa Indonesia Menjadi Kuat & Damai" }, explanation: "Kerukunan dari rumah dan sekolah adalah fondasi utama persatuan Negara Kesatuan Republik Indonesia.", fact: "Bersatu kita teguh, bercerai kita runtuh!" }
+      ],
+      5: [
+        { id: "L5_01", cardA: { text: "Menghormati Teman yang Berbeda Agama", svg: "toleransi_hati" }, cardB: { text: "Sikap Toleransi Beragama" }, explanation: "Toleransi beragama berarti menghargai hak setiap orang untuk memeluk dan menjalankan agamanya.", fact: "Toleransi adalah kunci utama kedamaian di negara majemuk seperti Indonesia." },
+        { id: "L5_02", cardA: { text: "Tidak Mengejek Bahasa Daerah Teman", svg: "anak_beragam" }, cardB: { text: "Menghargai Perbedaan Bahasa" }, explanation: "Bahasa daerah adalah kekayaan budaya yang harus dihormati oleh seluruh warga negara.", fact: "Kita bisa saling belajar kosakata sapaan dari bahasa daerah teman." },
+        { id: "L5_03", cardA: { text: "Bermain dengan Semua Teman di Sekolah", svg: "gotong_royong" }, cardB: { text: "Sikap Tidak Membeda-bedakan" }, explanation: "Berteman dengan siapa saja tanpa memandang suku atau status menunjukkan jiwa Bhinneka.", fact: "Semua anak Indonesia memiliki hak yang sama untuk bermain dan belajar." },
+        { id: "L5_04", cardA: { text: "Memuji Keindahan Pakaian Adat Daerah Lain", svg: "pakaian_adat" }, cardB: { text: "Menghormati Keberagaman Budaya" }, explanation: "Mengapresiasi pakaian adat suku lain menumbuhkan rasa bangga terhadap kekayaan Nusantara.", fact: "Setiap motif kain dan pakaian adat Indonesia memiliki nilai seni tinggi." },
+        { id: "L5_05", cardA: { text: "Membantu Teman yang Kesulitan Belajar", svg: "hobi_aktivitas" }, cardB: { text: "Sikap Empati dan Kepedulian" }, explanation: "Empati adalah kemampuan merasakan kesulitan orang lain dan tergerak untuk membantu.", fact: "Mengajari teman yang belum paham juga membuat pemahaman kita semakin kuat." },
+        { id: "L5_06", cardA: { text: "Mendengarkan Pendapat yang Berbeda", svg: "anak_beragam" }, cardB: { text: "Sikap Menghargai Pemikiran Orang Lain" }, explanation: "Perbedaan pendapat dalam musyawarah adalah hal wajar dan harus disikapi dengan bijak.", fact: "Menghargai pendapat orang lain mencegah sikap egois." },
+        { id: "L5_07", cardA: { text: "Tidak Memilih Teman Berdasarkan Asal Daerah", svg: "garuda_bendera" }, cardB: { text: "Persamaan Hak dalam Pergaulan" }, explanation: "Dari Sabang sampai Merauke, semua anak Indonesia adalah saudara sebangsa.", fact: "Persahabatan lintas daerah memperluas wawasan kita tentang Indonesia." },
+        { id: "L5_08", cardA: { text: "Bekerja Sama Menyelesaikan Proyek Kelas", svg: "gotong_royong" }, cardB: { text: "Nilai Persatuan dan Kesatuan" }, explanation: "Menyatukan berbagai kemampuan siswa dalam satu kelompok mewujudkan semangat persatuan.", fact: "Persatuan menjadikan perbedaan sebagai kekuatan bersama." },
+        { id: "L5_09", cardA: { text: "Menghormati Tradisi Keluarga Teman", svg: "rumah_tongkonan" }, cardB: { text: "Toleransi Sosial Budaya" }, explanation: "Setiap keluarga memiliki adat dan tata cara tradisi yang patut kita hormati.", fact: "Menghormati tradisi lain tidak mengurangi kecintaan kita pada tradisi sendiri." },
+        { id: "L5_10", cardA: { text: "Menghargai Kemampuan Setiap Teman", svg: "tarian_daerah" }, cardB: { text: "Menghormati Perbedaan Individu" }, explanation: "Ada teman yang pandai berhitung, ada yang pandai menari atau berolahraga.", fact: "Setiap anak istimewa dengan kelebihannya masing-masing." },
+        { id: "L5_11", cardA: { text: "Mencicipi Makanan Khas Daerah dengan Sopan", svg: "makanan_khas" }, cardB: { text: "Sikap Terbuka terhadap Budaya Nusantara" }, explanation: "Menghargai hidangan khas daerah lain adalah bentuk sopan santun terhadap tuan rumah.", fact: "Kuliner Nusantara terkenal lezat hingga ke seluruh dunia." },
+        { id: "L5_12", cardA: { text: "Menjaga Kelestarian Alat Musik Tradisional", svg: "alat_musik" }, cardB: { text: "Cinta Tanah Air dan Budaya Bangsa" }, explanation: "Mempelajari dan merawat alat musik daerah menjaga warisan leluhur tetap hidup.", fact: "Generasi muda adalah penerus kelestarian budaya Indonesia." },
+        { id: "L5_13", cardA: { text: "Menolak Perundungan (Bullying) di Sekolah", svg: "toleransi_hati" }, cardB: { text: "Melindungi Martabat Sesama Teman" }, explanation: "Tidak mengejek fisik maupun latar belakang teman adalah wujud penghormatan hak asasi.", fact: "Sekolah ramah anak terwujud bila semua siswa saling melindungi." },
+        { id: "L5_14", cardA: { text: "Mengutamakan Kepentingan Bersama di Kelas", svg: "gotong_royong" }, cardB: { text: "Sikap Rela Berkorban demi Kebersamaan" }, explanation: "Mengalah demi kebaikan kelompok menunjukkan kedewasaan sikap warga negara.", fact: "Kepentingan bersama selalu lebih utama daripada ego pribadi." },
+        { id: "L5_15", cardA: { text: "Menggunakan Bahasa Indonesia dengan Santun", svg: "garuda_bendera" }, cardB: { text: "Menjunjung Bahasa Persatuan" }, explanation: "Bahasa Indonesia menyatukan ratusan suku bangsa agar dapat berkomunikasi dengan baik.", fact: "Penggunaan bahasa yang santun mencerminkan budi pekerti luhur." },
+        { id: "L5_16", cardA: { text: "Menjaga Satwa dan Alam Indonesia", svg: "hewan_cenderawasih" }, cardB: { text: "Tanggung Jawab Menjaga Kekayaan Negeri" }, explanation: "Komodo, Cenderawasih, dan hutan Nusantara adalah titipan untuk generasi mendatang.", fact: "Cinta tanah air juga diwujudkan dengan merawat lingkungan sekitar." },
+        { id: "L5_17", cardA: { text: "Menghormati Orang Tua dan Guru", svg: "anak_beragam" }, cardB: { text: "Nilai Sopan Santun dan Budi Pekerti" }, explanation: "Berbicara lembut dan mematuhi nasihat guru serta orang tua adalah karakter pelajar Pancasila.", fact: "Sopan santun merupakan jati diri bangsa Indonesia." },
+        { id: "L5_18", cardA: { text: "Berani Membela Teman yang Diperlakukan Tidak Adil", svg: "toleransi_hati" }, cardB: { text: "Nilai Keadilan Sosial" }, explanation: "Membantu teman yang diperlakukan tidak adil sesuai dengan nilai sila kedua dan kelima.", fact: "Keadilan menciptakan rasa aman bagi setiap siswa." },
+        { id: "L5_19", cardA: { text: "Bangga Menjadi Anak Indonesia", svg: "garuda_bendera" }, cardB: { text: "Nasionalisme dan Cinta Tanah Air" }, explanation: "Bangga akan keberagaman suku, budaya, dan bahasa Indonesia memperkuat jati diri bangsa.", fact: "Indonesia adalah negara kepulauan terbesar dengan budaya paling beragam di dunia." },
+        { id: "L5_20", cardA: { text: "Mengamalkan Semboyan Bhinneka Tunggal Ika", svg: "garuda_bendera" }, cardB: { text: "Persatuan dalam Keberagaman Indonesia" }, explanation: "Berbeda-beda suku, agama, bahasa, dan ciri fisik, namun tetap satu bangsa Indonesia.", fact: "Selamat! Kamu telah memahami nilai utama Pendidikan Pancasila!" }
+      ]
+    };
+
+    /*************************************************************************
+     * 4. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+     *************************************************************************/
+    const STORAGE_KEY_BANK = 'misi_bhinneka_bank_v1';
+    const STORAGE_KEY_PROGRESS = 'misi_bhinneka_progress_v1';
+    const STORAGE_KEY_TEACHER_PIN = 'misi_bhinneka_teacher_pin_v1';
+
+    let questionBank = JSON.parse(localStorage.getItem(STORAGE_KEY_BANK)) || JSON.parse(JSON.stringify(DEFAULT_QUESTION_BANK));
+    let teacherPin = localStorage.getItem(STORAGE_KEY_TEACHER_PIN) || '1945';
+    let isTeacherUnlocked = false;
+    let gameProgress = JSON.parse(localStorage.getItem(STORAGE_KEY_PROGRESS)) || {
+      unlockedLevel: 1,
+      levels: {
+        1: { completed: false, bestScore: 0, stars: 0, attempts: 0, pairsFound: 0, reflectionAnswer: null },
+        2: { completed: false, bestScore: 0, stars: 0, attempts: 0, pairsFound: 0, reflectionAnswer: null },
+        3: { completed: false, bestScore: 0, stars: 0, attempts: 0, pairsFound: 0, reflectionAnswer: null },
+        4: { completed: false, bestScore: 0, stars: 0, attempts: 0, pairsFound: 0, reflectionAnswer: null },
+        5: { completed: false, bestScore: 0, stars: 0, attempts: 0, pairsFound: 0, reflectionAnswer: null }
+      }
+    };
+
+    function saveBank() {
+      localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(questionBank));
+    }
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(gameProgress));
+    }
+
+    // Active Game Session State
+    let currentView = 'splash';
+    let activeLevelId = 1;
+    let deck = [];
+    let flippedIndices = [];
+    let matchedPairIds = new Set();
+    let isCheckingMatch = false;
+    let sessionScore = 0;
+    let sessionAttempts = 0;
+    let selectedReflectionIdx = null;
+    let teacherSelectedLevel = 1;
+    let teacherTab = 'bank'; // 'bank' | 'assessment' | 'offline' | 'security'
+
+    /*************************************************************************
+     * 5. HELPER FUNCTIONS
+     *************************************************************************/
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showToast(msg, bgClass = 'bg-blue-700') {
+      const toast = document.getElementById('toast-banner');
+      toast.textContent = msg;
+      toast.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-2xl shadow-xl font-bold text-white text-sm sm:text-base transition-all duration-300 ${bgClass}`;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    function getTotalStats() {
+      let totalScore = 0;
+      let totalStars = 0;
+      let completedCount = 0;
+      let totalAttempts = 0;
+      let totalPairsFound = 0;
+
+      for (let i = 1; i <= 5; i++) {
+        const lvl = gameProgress.levels[i];
+        totalScore += lvl.bestScore || 0;
+        totalStars += lvl.stars || 0;
+        if (lvl.completed) completedCount++;
+        totalAttempts += lvl.attempts || 0;
+        totalPairsFound += lvl.pairsFound || 0;
+      }
+      return { totalScore, totalStars, completedCount, totalAttempts, totalPairsFound };
+    }
+
+    function navigateTo(view, levelId = null) {
+      if (view !== 'teacher') {
+        isTeacherUnlocked = false; // Otomatis kunci kembali saat keluar dari Ruang Guru
+      }
+      currentView = view;
+      if (levelId !== null) activeLevelId = levelId;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    /*************************************************************************
+     * 6. VIEW RENDERERS
+     *************************************************************************/
+    function render() {
+      const container = document.getElementById('app-container');
+      if (currentView === 'splash') container.innerHTML = renderSplash();
+      else if (currentView === 'info') container.innerHTML = renderInfo();
+      else if (currentView === 'guide') container.innerHTML = renderGuide();
+      else if (currentView === 'levels') container.innerHTML = renderLevels();
+      else if (currentView === 'play') {
+        container.innerHTML = renderPlay();
+      }
+      else if (currentView === 'victory') container.innerHTML = renderVictory();
+      else if (currentView === 'printable') container.innerHTML = renderPrintablePage();
+      else if (currentView === 'teacher') container.innerHTML = renderTeacher();
+    }
+
+    /* ---------------- 1. SPLASH SCREEN ---------------- */
+    function renderSplash() {
+      return `
+        <section class="max-w-5xl mx-auto bg-white/95 rounded-[2rem] border-4 border-blue-500 shadow-2xl overflow-hidden">
+          <!-- Top Festive Archipelago Banner -->
+          <div class="bg-gradient-to-r from-red-600 via-amber-500 to-blue-600 p-2 text-center text-white text-xs sm:text-sm font-extrabold tracking-wider uppercase">
+            🇮🇩 Media Pembelajaran Interaktif Pendidikan Pancasila • Kelas IV SD (Fase B) 🇮🇩
+          </div>
+
+          <div class="p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Left Text & Action Buttons -->
+            <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 border-2 border-amber-400 text-amber-900 font-extrabold text-xs sm:text-sm">
+                <span>✨</span> Elemen: Bhinneka Tunggal Ika
+              </div>
+
+              <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-blue-900 leading-tight drop-shadow-sm">
+                MISI <span class="text-red-600">BHINNEKA</span>
+              </h1>
+              <p class="font-display text-xl sm:text-2xl font-bold text-orange-600">
+                Petualangan Kartu Keberagaman Indonesia
+              </p>
+
+              <p class="text-slate-600 font-semibold text-base sm:text-lg leading-relaxed">
+                Ayo bertualang keliling Nusantara! Buka kartu-kartu ajaib, temukan pasangan budaya, ciri unik teman, dan sikap hidup rukun untuk menjadi <strong class="text-blue-700">Duta Bhinneka Tunggal Ika</strong>!
+              </p>
+
+              <div class="flex flex-col sm:flex-row flex-wrap gap-3.5 pt-2 justify-center lg:justify-start">
+                <button onclick="navigateTo('levels')" class="btn-game px-7 py-4 rounded-2xl bg-gradient-to-r from-green-500 to-emerald-600 text-white font-display font-bold text-lg sm:text-xl flex items-center justify-center gap-2">
+                  <span>🚀</span> MULAI PETUALANGAN
+                </button>
+                <button onclick="navigateTo('guide')" class="btn-game px-6 py-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2">
+                  <span>📖</span> PETUNJUK PERMAINAN
+                </button>
+                <button onclick="navigateTo('info')" class="btn-game px-6 py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2">
+                  <span>🎯</span> TENTANG PEMBELAJARAN
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Custom Cartoon Illustration of Diverse Indonesian Kids & Archipelago Map -->
+            <div class="lg:col-span-5 flex flex-col items-center">
+              <div class="relative w-full max-w-sm bg-gradient-to-b from-sky-100 via-amber-50 to-emerald-100 rounded-3xl p-5 border-4 border-amber-300 shadow-inner animate-float">
+                <!-- Stylized Nusantara Map + Diverse Indonesian Children SVG -->
+                <svg viewBox="0 0 320 260" class="w-full h-auto drop-shadow">
+                  <!-- Decorative Clouds & Sun -->
+                  <circle cx="270" cy="40" r="22" fill="#FACC15"/>
+                  <ellipse cx="60" cy="36" rx="24" ry="10" fill="#FFFFFF" opacity="0.9"/>
+                  <ellipse cx="78" cy="34" rx="18" ry="8" fill="#FFFFFF" opacity="0.9"/>
+
+                  <!-- Stylized Indonesia Archipelago Silhouette -->
+                  <path d="M22 105 L52 128 L46 135 L16 112 Z" fill="#22C55E" opacity="0.35"/>
+                  <path d="M64 134 L118 136 L118 145 L62 142 Z" fill="#16A34A" opacity="0.35"/>
+                  <path d="M92 96 L138 94 L142 122 L95 124 Z" fill="#22C55E" opacity="0.35"/>
+                  <path d="M154 98 L178 96 L174 126 L156 122 Z" fill="#16A34A" opacity="0.35"/>
+                  <path d="M124 142 L176 144 L176 151 L124 149 Z" fill="#22C55E" opacity="0.35"/>
+                  <path d="M225 104 L298 112 L296 142 L230 136 Z" fill="#16A34A" opacity="0.35"/>
+
+                  <!-- Child 1: Sumatera / Minang Hat -->
+                  <g transform="translate(32, 95)">
+                    <circle cx="35" cy="45" r="20" fill="#FDBA74"/>
+                    <path d="M12 34 Q35 42 58 34 L50 18 Q35 28 20 18 Z" fill="#DC2626"/>
+                    <path d="M16 32 Q35 39 54 32" stroke="#FACC15" stroke-width="3" fill="none"/>
+                    <circle cx="29" cy="44" r="2.5" fill="#1E293B"/>
+                    <circle cx="41" cy="44" r="2.5" fill="#1E293B"/>
+                    <path d="M30 51 Q35 56 40 51" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M12 110 C12 72, 58 72, 58 110 Z" fill="#DC2626"/>
+                    <path d="M25 74 L35 92 L45 74" fill="#FACC15"/>
+                  </g>
+
+                  <!-- Child 2: Jawa / Bali Kebaya & Udeng -->
+                  <g transform="translate(122, 85)">
+                    <circle cx="38" cy="48" r="21" fill="#FDE68A"/>
+                    <path d="M18 35 L38 20 L58 35 Z" fill="#F59E0B"/>
+                    <circle cx="31" cy="47" r="2.5" fill="#1E293B"/>
+                    <circle cx="45" cy="47" r="2.5" fill="#1E293B"/>
+                    <path d="M32 54 Q38 60 44 54" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M14 120 C14 78, 62 78, 62 120 Z" fill="#2563EB"/>
+                    <rect x="28" y="80" width="20" height="40" fill="#FACC15"/>
+                  </g>
+
+                  <!-- Child 3: Papua / Eastern Indonesia Traditional Headband -->
+                  <g transform="translate(212, 95)">
+                    <circle cx="35" cy="45" r="20" fill="#B45309"/>
+                    <path d="M15 36 C15 20, 55 20, 55 36" fill="#1E293B"/>
+                    <rect x="16" y="31" width="38" height="6" rx="2" fill="#FACC15"/>
+                    <polygon points="35,12 31,31 39,31" fill="#FFFFFF"/>
+                    <circle cx="29" cy="44" r="2.5" fill="#FFFFFF"/>
+                    <circle cx="41" cy="44" r="2.5" fill="#FFFFFF"/>
+                    <path d="M30 51 Q35 56 40 51" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M12 110 C12 72, 58 72, 58 110 Z" fill="#16A34A"/>
+                    <path d="M18 82 L52 82" stroke="#FACC15" stroke-width="5"/>
+                  </g>
+
+                  <!-- Bottom Banner Ribbon -->
+                  <rect x="30" y="212" width="260" height="34" rx="17" fill="#1D4ED8"/>
+                  <text x="160" y="234" text-anchor="middle" fill="#FACC15" font-family="Fredoka, sans-serif" font-weight="700" font-size="14">
+                    BERBEDA-BEDA TETAPI TETAP SATU
+                  </text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* ---------------- 2. LEARNING IDENTITY (CP & TP) ---------------- */
+    function renderInfo() {
+      const tps = [
+        { code: "TP 3.1", title: "Kenali Identitas", desc: "Mengidentifikasi identitas diri, keluarga, dan teman berdasarkan budaya, suku, bahasa daerah, agama, dan kepercayaan dengan tepat.", color: "bg-blue-50 border-blue-300 text-blue-900", badge: "bg-blue-600" },
+        { code: "TP 3.2", title: "Ciri Fisik dan Nonfisik", desc: "Membedakan ciri fisik dan nonfisik (sifat, hobi, kebiasaan) orang di sekitar secara rinci dan benar.", color: "bg-green-50 border-green-300 text-green-900", badge: "bg-green-600" },
+        { code: "TP 3.3", title: "Kelompokkan Keberagaman", desc: "Mengelompokkan contoh keberagaman di rumah dan sekolah secara sistematis.", color: "bg-amber-50 border-amber-300 text-amber-900", badge: "bg-amber-500" },
+        { code: "TP 3.4", title: "Hidup Rukun", desc: "Menganalisis manfaat hidup rukun di tengah perbedaan secara logis.", color: "bg-orange-50 border-orange-300 text-orange-900", badge: "bg-orange-600" },
+        { code: "TP 3.5", title: "Sikap Bhinneka", desc: "Menunjukkan sikap menghargai dan menghormati keberagaman sebagai wujud Bhinneka Tunggal Ika dengan empati.", color: "bg-purple-50 border-purple-300 text-purple-900", badge: "bg-purple-600" }
+      ];
+
+      return `
+        <section class="max-w-5xl mx-auto space-y-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border-4 border-blue-500 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-slate-100 pb-4">
+              <div>
+                <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 font-extrabold text-xs uppercase">Identitas Media Pembelajaran</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-blue-900 mt-1">Informasi Kurikulum & Tujuan Belajar</h2>
+              </div>
+              <button onclick="navigateTo('levels')" class="btn-game px-6 py-3 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-display font-bold text-base">
+                LANJUTKAN BERMAIN ▶
+              </button>
+            </div>
+
+            <!-- Metadata Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+              <div class="bg-blue-50 p-3.5 rounded-2xl border border-blue-200">
+                <span class="text-xs font-bold text-blue-600 block">Mata Pelajaran</span>
+                <span class="font-extrabold text-slate-800 text-sm sm:text-base">Pendidikan Pancasila</span>
+              </div>
+              <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
+                <span class="text-xs font-bold text-amber-700 block">Fase / Kelas</span>
+                <span class="font-extrabold text-slate-800 text-sm sm:text-base">Fase B / Kelas IV SD</span>
+              </div>
+              <div class="bg-green-50 p-3.5 rounded-2xl border border-green-200">
+                <span class="text-xs font-bold text-green-700 block">Elemen</span>
+                <span class="font-extrabold text-slate-800 text-sm sm:text-base">Bhinneka Tunggal Ika</span>
+              </div>
+              <div class="bg-orange-50 p-3.5 rounded-2xl border border-orange-200">
+                <span class="text-xs font-bold text-orange-700 block">Materi Pokok</span>
+                <span class="font-extrabold text-slate-800 text-sm sm:text-base">Keberagaman Sosial Budaya</span>
+              </div>
+            </div>
+
+            <!-- Capaian Pembelajaran -->
+            <div class="mt-6 bg-gradient-to-r from-amber-50 to-yellow-50 p-5 rounded-3xl border-3 border-amber-400">
+              <h3 class="font-display text-xl font-bold text-amber-900 flex items-center gap-2 mb-3">
+                <span>🌟</span> Capaian Pembelajaran (Elemen: Bhinneka Tunggal Ika)
+              </h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200 flex items-start gap-3">
+                  <span class="w-8 h-8 rounded-full bg-amber-500 text-white font-display font-bold flex items-center justify-center shrink-0">1</span>
+                  <p class="font-bold text-slate-700 text-sm sm:text-base">Membedakan dan menghargai identitas diri, keluarga, dan teman sesuai budaya, suku bangsa, bahasa, agama, dan kepercayaan.</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200 flex items-start gap-3">
+                  <span class="w-8 h-8 rounded-full bg-amber-500 text-white font-display font-bold flex items-center justify-center shrink-0">2</span>
+                  <p class="font-bold text-slate-700 text-sm sm:text-base">Menghargai perbedaan karakteristik fisik maupun nonfisik di lingkungan sekitar.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5 Tujuan Pembelajaran -->
+            <div class="mt-6">
+              <h3 class="font-display text-xl font-bold text-blue-900 flex items-center gap-2 mb-3">
+                <span>🎯</span> Lima Tujuan Pembelajaran (TP 3.1 – TP 3.5)
+              </h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                ${tps.map(tp => `
+                  <div class="p-4 rounded-2xl border-2 ${tp.color} flex items-start gap-3">
+                    <span class="px-2.5 py-1 rounded-xl ${tp.badge} text-white font-display font-bold text-xs shrink-0 mt-0.5">${tp.code}</span>
+                    <div>
+                      <h4 class="font-display font-bold text-base">${tp.title}</h4>
+                      <p class="text-sm font-semibold text-slate-700 mt-0.5">${tp.desc}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="mt-8 text-center">
+              <button onclick="navigateTo('levels')" class="btn-game px-8 py-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-display font-bold text-lg sm:text-xl">
+                LANJUTKAN BERMAIN KE PILIHAN LEVEL 🚀
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* ---------------- 3. GAME INSTRUCTIONS ---------------- */
+    function renderGuide() {
+      const steps = [
+        "Pilih level permainan yang tersedia sesuai urutan petualanganmu.",
+        "Perhatikan seluruh kartu yang tertutup di papan permainan.",
+        "Klik satu kartu untuk membalik dan melihat gambar atau informasi.",
+        "Klik kartu kedua untuk mencari pasangan yang cocok dan sesuai.",
+        "Jika kedua kartu cocok, pasangan akan tetap terbuka dan kamu mendapat +100 poin!",
+        "Jika tidak cocok, kedua kartu akan tertutup kembali setelah 1,2 detik. Ingat posisinya ya!",
+        "Kumpulkan poin dan bintang sebanyak-banyaknya dengan percobaan seefisien mungkin.",
+        "Selesaikan seluruh pasangan kartu untuk menuntaskan setiap level.",
+        "Setelah berhasil, baca penjelasan singkat mengenai pasangan kartu Nusantara yang kamu temukan."
+      ];
+
+      return `
+        <section class="max-w-4xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border-4 border-green-500 shadow-xl">
+          <div class="text-center mb-6">
+            <span class="px-4 py-1 rounded-full bg-green-100 text-green-800 font-extrabold text-xs uppercase">Panduan Bermain</span>
+            <h2 class="font-display text-3xl font-bold text-green-800 mt-2">Cara Bermain Misi Bhinneka</h2>
+            <p class="text-slate-600 font-semibold mt-1">Ikuti langkah-langkah mudah di bawah ini untuk menyelesaikan misi!</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            ${steps.map((step, idx) => `
+              <div class="bg-slate-50 hover:bg-green-50 transition p-4 rounded-2xl border-2 border-slate-200 flex items-start gap-3.5">
+                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 text-white font-display font-bold text-lg flex items-center justify-center shrink-0 shadow">
+                  ${idx + 1}
+                </div>
+                <p class="font-bold text-slate-700 text-sm sm:text-base leading-snug pt-1">${step}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="mt-6 bg-blue-50 p-4 rounded-2xl border-2 border-blue-200 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="text-3xl">⏱️</span>
+              <div>
+                <h4 class="font-display font-bold text-blue-900">Ramah Anak & Tanpa Batas Waktu</h4>
+                <p class="text-xs sm:text-sm font-semibold text-slate-600">Tidak perlu terburu-buru! Bacalah setiap penjelasan kartu dengan saksama agar pemahamanmu semakin hebat.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-7 flex flex-wrap justify-center gap-4">
+            <button onclick="navigateTo('splash')" class="btn-game px-6 py-3.5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-display font-bold text-base">
+              ◀ KEMBALI
+            </button>
+            <button onclick="navigateTo('levels')" class="btn-game px-9 py-3.5 rounded-2xl bg-gradient-to-r from-green-500 to-emerald-600 text-white font-display font-bold text-xl">
+              MULAI BERMAIN 🎮
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* ---------------- 4. LEVEL SELECTION ---------------- */
+    function renderLevels() {
+      const stats = getTotalStats();
+      const progressPercent = Math.round((stats.completedCount / 5) * 100);
+
+      return `
+        <section class="max-w-6xl mx-auto space-y-6">
+          <!-- Overall Progress Header Card -->
+          <div class="bg-white rounded-3xl p-6 border-4 border-blue-500 shadow-lg flex flex-col md:flex-row items-center justify-between gap-5">
+            <div class="space-y-1 text-center md:text-left">
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-blue-900">Peta Petualangan 5 Level Nusantara</h2>
+              <p class="text-slate-600 font-semibold text-sm sm:text-base">Selesaikan setiap level secara berurutan untuk membuka tantangan berikutnya!</p>
+            </div>
+
+            <div class="w-full md:w-80 bg-blue-50 p-4 rounded-2xl border-2 border-blue-200">
+              <div class="flex justify-between text-xs font-extrabold text-blue-900 mb-1.5">
+                <span>Progres Misi: ${stats.completedCount}/5 Level</span>
+                <span>⭐ ${stats.totalStars}/15 • 🏆 ${stats.totalScore} Poin</span>
+              </div>
+              <div class="w-full h-4 bg-blue-200 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-green-500 to-emerald-600 rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 Level Cards Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${LEVEL_META.map(lvl => {
+              const isUnlocked = lvl.id <= gameProgress.unlockedLevel;
+              const lvlData = gameProgress.levels[lvl.id];
+              const starsStr = '⭐'.repeat(lvlData.stars) + '☆'.repeat(3 - lvlData.stars);
+
+              return `
+                <div class="bg-white rounded-3xl border-4 ${isUnlocked ? 'border-amber-400 shadow-xl' : 'border-slate-300 opacity-80'} overflow-hidden flex flex-col justify-between transition transform ${isUnlocked ? 'hover:-translate-y-1' : ''}">
+                  <div>
+                    <!-- Card Header -->
+                    <div class="bg-gradient-to-r ${isUnlocked ? lvl.color : 'from-slate-400 to-slate-500'} px-5 py-3.5 text-white flex items-center justify-between">
+                      <span class="font-display font-bold text-lg">LEVEL ${lvl.id}</span>
+                      <span class="text-xs font-extrabold bg-black/20 px-3 py-1 rounded-full">
+                        ${isUnlocked ? (lvlData.completed ? '✅ Tuntas' : '🔓 Terbuka') : '🔒 Terkunci'}
+                      </span>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-5 space-y-3">
+                      <div class="flex items-center gap-3.5">
+                        <div class="shrink-0">${SVG_LIBRARY[lvl.icon]}</div>
+                        <div>
+                          <span class="text-xs font-extrabold text-blue-600 block">${lvl.tp}</span>
+                          <h3 class="font-display font-bold text-lg text-slate-800 leading-tight">${lvl.title}</h3>
+                        </div>
+                      </div>
+
+                      <p class="text-sm font-semibold text-slate-600 leading-relaxed">${lvl.desc}</p>
+
+                      <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">${lvl.difficultyLabel}</span>
+                        <span class="text-base tracking-wider" title="Bintang Pencapaian">${starsStr}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Action Button -->
+                  <div class="px-5 pb-5">
+                    ${isUnlocked ? `
+                      <button onclick="startLevel(${lvl.id})" class="w-full btn-game py-3 rounded-2xl ${lvlData.completed ? 'bg-amber-500 hover:bg-amber-600' : 'bg-blue-600 hover:bg-blue-700'} text-white font-display font-bold text-base">
+                        ${lvlData.completed ? '🔄 MAIN ULANG LEVEL ' + lvl.id : '▶ MAINKAN LEVEL ' + lvl.id}
+                      </button>
+                    ` : `
+                      <button disabled class="w-full py-3 rounded-2xl bg-slate-200 text-slate-500 font-display font-bold text-sm cursor-not-allowed">
+                        🔒 SELESAIKAN LEVEL ${lvl.id - 1} DULU
+                      </button>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+
+            <!-- Final Victory Summary Card -->
+            <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-3xl border-4 border-yellow-400 p-6 text-white flex flex-col justify-between shadow-xl">
+              <div class="space-y-2">
+                <span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-indigo-950 font-extrabold text-xs">SERTIFIKAT & HASIL AKHIR</span>
+                <h3 class="font-display text-2xl font-bold">Rekapitulasi Misi Bhinneka</h3>
+                <p class="text-indigo-100 text-sm font-semibold">Lihat total skor, bintang pencapaian, dan pesan persatuan setelah menuntaskan petualanganmu!</p>
+              </div>
+              <button onclick="navigateTo('victory')" class="mt-5 w-full btn-game py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-indigo-950 font-display font-bold text-base">
+                🏆 LIHAT HALAMAN HASIL
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* ---------------- 5. GAMEPLAY BOARD ---------------- */
+    function startLevel(levelId) {
+      activeLevelId = levelId;
+      const meta = LEVEL_META.find(l => l.id === levelId);
+      const bankForLevel = questionBank[levelId] || [];
+
+      if (bankForLevel.length < meta.pairsCount) {
+        showToast('Bank soal level ini kurang dari jumlah kartu. Menambahkan soal cadangan.', 'bg-orange-600');
+      }
+
+      // Pick random unique pairs from question bank
+      const selectedPairs = shuffleArray(bankForLevel).slice(0, meta.pairsCount);
+
+      // Create 2 cards per pair (Card A and Card B)
+      const rawCards = [];
+      selectedPairs.forEach(pair => {
+        rawCards.push({
+          uid: pair.id + '_A',
+          pairId: pair.id,
+          side: 'A',
+          text: pair.cardA.text,
+          svg: pair.cardA.svg || null,
+          pairData: pair
+        });
+        rawCards.push({
+          uid: pair.id + '_B',
+          pairId: pair.id,
+          side: 'B',
+          text: pair.cardB.text,
+          svg: pair.cardB.svg || null,
+          pairData: pair
+        });
+      });
+
+      deck = shuffleArray(rawCards);
+      flippedIndices = [];
+      matchedPairIds = new Set();
+      isCheckingMatch = false;
+      sessionScore = 0;
+      sessionAttempts = 0;
+      selectedReflectionIdx = null;
+
+      navigateTo('play', levelId);
+    }
+
+    function renderPlay() {
+      const meta = LEVEL_META.find(l => l.id === activeLevelId);
+      const totalPairs = meta.pairsCount;
+      const foundPairs = matchedPairIds.size;
+
+      // Responsive Grid Columns agar kartu lega dan tidak sumpek untuk anak SD
+      let gridColsClass = 'grid-cols-2 sm:grid-cols-3 max-w-3xl mx-auto'; // 6 kartu (3 pasang)
+      if (totalPairs === 4) gridColsClass = 'grid-cols-2 sm:grid-cols-4 max-w-4xl mx-auto'; // 8 kartu (4 pasang)
+      if (totalPairs === 6) gridColsClass = 'grid-cols-3 sm:grid-cols-4 max-w-4xl mx-auto'; // 12 kartu (6 pasang)
+
+      return `
+        <section class="max-w-5xl mx-auto space-y-5">
+          <!-- Top Game HUD -->
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border-4 border-blue-500 shadow-lg flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-0.5 rounded-full bg-blue-600 text-white font-display font-bold text-xs">LEVEL ${meta.id}</span>
+                <span class="text-xs font-extrabold text-orange-600">${meta.tp}</span>
+              </div>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800 mt-0.5">${meta.title}</h2>
+            </div>
+
+            <!-- Live Score & Stats Badges -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+              <div class="bg-amber-50 px-3.5 py-2 rounded-2xl border-2 border-amber-300 text-center">
+                <span class="text-[11px] font-bold text-amber-700 block">POIN</span>
+                <span id="hud-score" class="font-display text-lg sm:text-xl font-bold text-amber-900">${sessionScore}</span>
+              </div>
+              <div class="bg-green-50 px-3.5 py-2 rounded-2xl border-2 border-green-300 text-center">
+                <span class="text-[11px] font-bold text-green-700 block">PASANGAN</span>
+                <span id="hud-pairs" class="font-display text-lg sm:text-xl font-bold text-green-800">${foundPairs}/${totalPairs}</span>
+              </div>
+              <div class="bg-blue-50 px-3.5 py-2 rounded-2xl border-2 border-blue-300 text-center">
+                <span class="text-[11px] font-bold text-blue-700 block">PERCOBAAN</span>
+                <span id="hud-attempts" class="font-display text-lg sm:text-xl font-bold text-blue-900">${sessionAttempts}</span>
+              </div>
+            </div>
+
+            <!-- Game Controls -->
+            <div class="flex items-center gap-2">
+              <button onclick="startLevel(${activeLevelId})" title="Acak & Ulangi Level" class="btn-game px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs sm:text-sm">
+                🔄 Acak Ulang
+              </button>
+              <button onclick="navigateTo('levels')" class="btn-game px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm">
+                🗺️ Daftar Level
+              </button>
+            </div>
+          </div>
+
+          <!-- Hint Banner -->
+          <div id="game-status-banner" class="bg-blue-600 text-white px-5 py-2.5 rounded-2xl text-center font-bold text-sm sm:text-base shadow">
+            💡 Klik dua kartu untuk mencocokkan informasi dan ilustrasi keberagaman Indonesia!
+          </div>
+
+          <!-- Responsive Memory Matching Card Grid -->
+          <div id="card-grid" class="grid ${gridColsClass} gap-4 sm:gap-5 pt-1">
+            ${deck.map((card, index) => {
+              const isFlipped = flippedIndices.includes(index) || matchedPairIds.has(card.pairId);
+              const isMatched = matchedPairIds.has(card.pairId);
+              const svgMarkup = card.svg && SVG_LIBRARY[card.svg] ? SVG_LIBRARY[card.svg] : '';
+
+              return `
+                <div
+                  id="card-slot-${index}"
+                  onclick="handleCardClick(${index})"
+                  class="perspective-1000 h-44 sm:h-52 md:h-56 ${isFlipped ? 'card-flipped' : ''} ${isMatched ? 'card-matched' : ''}"
+                >
+                  <div class="card-inner">
+                    <!-- CARD BACK (NUSANTARA MOTIF) -->
+                    <div class="card-back p-4">
+                      <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-amber-400/20 border-2 border-amber-300 flex items-center justify-center mb-2">
+                        <span class="font-display font-bold text-amber-300 text-2xl sm:text-3xl">${index + 1}</span>
+                      </div>
+                      <span class="font-display font-bold text-sm sm:text-base tracking-wider text-amber-200 uppercase">Misi Bhinneka</span>
+                      <span class="text-xs text-blue-200 mt-0.5">🇮🇩 Nusantara</span>
+                    </div>
+
+                    <!-- CARD FRONT (CONTENT) -->
+                    <div class="card-front justify-between p-3 sm:p-4">
+                      <div class="w-full flex justify-between items-center text-xs font-extrabold px-1">
+                        <span class="px-2.5 py-0.5 rounded-full ${card.side === 'A' ? 'bg-blue-100 text-blue-800' : 'bg-orange-100 text-orange-800'}">
+                          ${card.side === 'A' ? 'Kartu A' : 'Kartu B'}
+                        </span>
+                        ${isMatched ? '<span class="text-green-600 text-base">✅</span>' : ''}
+                      </div>
+
+                      <div class="flex-1 flex flex-col items-center justify-center w-full overflow-hidden px-1">
+                        ${svgMarkup ? `<div class="mb-2 scale-100 sm:scale-110">${svgMarkup}</div>` : ''}
+                        <p class="font-display font-bold text-slate-800 text-sm sm:text-base md:text-lg leading-snug line-clamp-3">
+                          ${card.text}
+                        </p>
+                      </div>
+
+                      <div class="h-1.5 w-12 rounded-full ${isMatched ? 'bg-green-500' : 'bg-blue-300'}"></div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function handleCardClick(index) {
+      if (isCheckingMatch) return;
+      const card = deck[index];
+      if (!card) return;
+      if (matchedPairIds.has(card.pairId)) return;
+      if (flippedIndices.includes(index)) return;
+      if (flippedIndices.length >= 2) return;
+
+      playTone('flip');
+      flippedIndices.push(index);
+
+      // Update DOM directly for silky-smooth 3D flip
+      const slotEl = document.getElementById(`card-slot-${index}`);
+      if (slotEl) slotEl.classList.add('card-flipped');
+
+      if (flippedIndices.length === 2) {
+        sessionAttempts++;
+        document.getElementById('hud-attempts').textContent = sessionAttempts;
+        isCheckingMatch = true;
+
+        const [idx1, idx2] = flippedIndices;
+        const card1 = deck[idx1];
+        const card2 = deck[idx2];
+
+        if (card1.pairId === card2.pairId) {
+          // MATCH FOUND!
+          setTimeout(() => {
+            playTone('match');
+            matchedPairIds.add(card1.pairId);
+            sessionScore += 100;
+
+            document.getElementById('hud-score').textContent = sessionScore;
+            document.getElementById('hud-pairs').textContent = `${matchedPairIds.size}/${LEVEL_META.find(l => l.id === activeLevelId).pairsCount}`;
+
+            const slot1 = document.getElementById(`card-slot-${idx1}`);
+            const slot2 = document.getElementById(`card-slot-${idx2}`);
+            if (slot1) slot1.classList.add('card-matched');
+            if (slot2) slot2.classList.add('card-matched');
+
+            const banner = document.getElementById('game-status-banner');
+            banner.className = 'bg-green-600 text-white px-5 py-2.5 rounded-2xl text-center font-bold text-sm sm:text-base shadow';
+            banner.textContent = '🎉 Hebat! Kamu menemukan pasangan yang tepat! (+100 Poin)';
+
+            flippedIndices = [];
+            isCheckingMatch = false;
+
+            openMatchModal(card1.pairData);
+          }, 420);
+        } else {
+          // NOT A MATCH - Flip back after 1.2s
+          const banner = document.getElementById('game-status-banner');
+          banner.className = 'bg-orange-500 text-white px-5 py-2.5 rounded-2xl text-center font-bold text-sm sm:text-base shadow';
+          banner.textContent = '🤔 Belum tepat! Yuk, coba ingat kembali informasi pada kartu dan temukan pasangan yang sesuai.';
+
+          setTimeout(() => {
+            playTone('wrong');
+            const slot1 = document.getElementById(`card-slot-${idx1}`);
+            const slot2 = document.getElementById(`card-slot-${idx2}`);
+            if (slot1) slot1.classList.remove('card-flipped');
+            if (slot2) slot2.classList.remove('card-flipped');
+
+            flippedIndices = [];
+            isCheckingMatch = false;
+          }, 1200);
+        }
+      }
+    }
+
+    function openMatchModal(pairData) {
+      const modal = document.getElementById('match-modal');
+      document.getElementById('match-card-a-preview').textContent = pairData.cardA.text;
+      document.getElementById('match-card-b-preview').textContent = pairData.cardB.text;
+      document.getElementById('match-explanation').textContent = pairData.explanation;
+      document.getElementById('match-fact').textContent = pairData.fact;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMatchModal() {
+      const modal = document.getElementById('match-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+
+      // Re-render board to show checkmarks cleanly
+      render();
+
+      // Check if all pairs in level are matched
+      const meta = LEVEL_META.find(l => l.id === activeLevelId);
+      if (matchedPairIds.size >= meta.pairsCount) {
+        handleLevelComplete();
+      }
+    }
+
+    function handleLevelComplete() {
+      playTone('win');
+      const meta = LEVEL_META.find(l => l.id === activeLevelId);
+      const finalLevelScore = sessionScore + 200; // +200 completion bonus
+
+      // Calculate Stars (1 to 3) based on attempt efficiency
+      const idealAttempts = meta.pairsCount;
+      let earnedStars = 3;
+      if (sessionAttempts > idealAttempts * 2.5) earnedStars = 1;
+      else if (sessionAttempts > idealAttempts * 1.6) earnedStars = 2;
+
+      // Save Progress
+      const prev = gameProgress.levels[activeLevelId];
+      gameProgress.levels[activeLevelId] = {
+        completed: true,
+        bestScore: Math.max(prev.bestScore || 0, finalLevelScore),
+        stars: Math.max(prev.stars || 0, earnedStars),
+        attempts: sessionAttempts,
+        pairsFound: meta.pairsCount,
+        reflectionAnswer: prev.reflectionAnswer
+      };
+
+      if (activeLevelId < 5 && gameProgress.unlockedLevel <= activeLevelId) {
+        gameProgress.unlockedLevel = activeLevelId + 1;
+      }
+      saveProgress();
+
+      // Populate Level Complete Modal
+      document.getElementById('complete-stars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+      document.getElementById('complete-level-name').textContent = `Level ${meta.id}: ${meta.title}`;
+      document.getElementById('complete-score').textContent = finalLevelScore;
+      document.getElementById('complete-attempts').textContent = sessionAttempts;
+
+      // Reflection Question
+      document.getElementById('reflection-prompt').textContent = meta.reflectionPrompt;
+      const optionsContainer = document.getElementById('reflection-options');
+      selectedReflectionIdx = null;
+
+      optionsContainer.innerHTML = meta.reflectionOptions.map((opt, i) => `
+        <button
+          type="button"
+          onclick="selectReflectionOption(${i})"
+          id="refl-opt-${i}"
+          class="text-left p-3 rounded-xl border-2 border-amber-200 bg-white hover:bg-amber-100 font-bold text-xs sm:text-sm text-slate-700 transition"
+        >
+          ${String.fromCharCode(65 + i)}. ${opt}
+        </button>
+      `).join('');
+
+      const nextBtn = document.getElementById('next-level-btn');
+      nextBtn.textContent = activeLevelId < 5 ? `LANJUT KE LEVEL ${activeLevelId + 1} ▶` : '🏆 LIHAT HALAMAN KEMENANGAN';
+
+      const modal = document.getElementById('level-complete-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function selectReflectionOption(idx) {
+      selectedReflectionIdx = idx;
+      const meta = LEVEL_META.find(l => l.id === activeLevelId);
+      meta.reflectionOptions.forEach((_, i) => {
+        const btn = document.getElementById(`refl-opt-${i}`);
+        if (i === idx) {
+          btn.className = 'text-left p-3 rounded-xl border-2 border-green-600 bg-green-100 font-extrabold text-xs sm:text-sm text-green-900 transition';
+        } else {
+          btn.className = 'text-left p-3 rounded-xl border-2 border-amber-200 bg-white font-bold text-xs sm:text-sm text-slate-700 transition';
+        }
+      });
+
+      gameProgress.levels[activeLevelId].reflectionAnswer = meta.reflectionOptions[idx];
+      saveProgress();
+    }
+
+    function retryCurrentLevel() {
+      const modal = document.getElementById('level-complete-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      startLevel(activeLevelId);
+    }
+
+    function proceedAfterLevel() {
+      if (selectedReflectionIdx === null) {
+        showToast('Silakan pilih salah satu jawaban refleksi sikap terlebih dahulu ya! 😊', 'bg-amber-600');
+        return;
+      }
+      const modal = document.getElementById('level-complete-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+
+      if (activeLevelId < 5) {
+        startLevel(activeLevelId + 1);
+      } else {
+        navigateTo('victory');
+      }
+    }
+
+    /* ---------------- 6. FINAL VICTORY PAGE ---------------- */
+    function renderVictory() {
+      const stats = getTotalStats();
+      return `
+        <section class="max-w-4xl mx-auto bg-white rounded-[2rem] border-4 border-amber-400 shadow-2xl overflow-hidden">
+          <div class="bg-gradient-to-r from-red-600 via-amber-500 to-blue-600 p-6 sm:p-8 text-center text-white">
+            <div class="text-5xl mb-2 animate-bounce">🏆🇮🇩🎉</div>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold">SELAMAT! MISI BHINNEKA TERCAPAI!</h2>
+            <p class="text-amber-100 font-bold text-sm sm:text-base mt-1">Kamu telah menjelajahi kekayaan keberagaman sosial budaya Indonesia!</p>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-6">
+            <!-- Summary Metrics -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 text-center">
+              <div class="bg-blue-50 p-4 rounded-2xl border-2 border-blue-200">
+                <span class="text-xs font-extrabold text-blue-600 block">TOTAL SKOR</span>
+                <span class="font-display text-2xl sm:text-3xl font-bold text-blue-900">${stats.totalScore}</span>
+              </div>
+              <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-200">
+                <span class="text-xs font-extrabold text-amber-700 block">TOTAL BINTANG</span>
+                <span class="font-display text-2xl sm:text-3xl font-bold text-amber-800">⭐ ${stats.totalStars}/15</span>
+              </div>
+              <div class="bg-green-50 p-4 rounded-2xl border-2 border-green-200">
+                <span class="text-xs font-extrabold text-green-700 block">LEVEL TUNTAS</span>
+                <span class="font-display text-2xl sm:text-3xl font-bold text-green-800">${stats.completedCount}/5</span>
+              </div>
+              <div class="bg-orange-50 p-4 rounded-2xl border-2 border-orange-200">
+                <span class="text-xs font-extrabold text-orange-700 block">PASANGAN COCOK</span>
+                <span class="font-display text-2xl sm:text-3xl font-bold text-orange-800">${stats.totalPairsFound}</span>
+              </div>
+            </div>
+
+            <!-- Main Moral Message -->
+            <div class="bg-gradient-to-br from-red-50 via-amber-50 to-blue-50 p-6 rounded-3xl border-3 border-red-400 text-center space-y-2">
+              <p class="font-display font-bold text-base sm:text-lg text-red-700 leading-relaxed">
+                “INDONESIA MEMILIKI BANYAK SUKU, BUDAYA, BAHASA, AGAMA, DAN TRADISI. PERBEDAAN BUKANLAH ALASAN UNTUK TERPISAH, MELAINKAN KEKAYAAN YANG HARUS KITA HARGAI. BHINNEKA TUNGGAL IKA, BERBEDA-BEDA TETAPI TETAP SATU!”
+              </p>
+            </div>
+
+            <!-- Material Summary -->
+            <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 space-y-2.5">
+              <h3 class="font-display font-bold text-lg text-blue-900">📚 Ringkasan Materi yang Telah Dipelajari:</h3>
+              <ul class="space-y-1.5 text-sm font-bold text-slate-700 list-disc pl-5">
+                <li><strong>Identitas Nusantara (TP 3.1):</strong> Mengenal rumah adat, pakaian daerah, tarian, alat musik, bahasa daerah, dan kuliner khas dari berbagai provinsi.</li>
+                <li><strong>Keunikan Diri & Teman (TP 3.2):</strong> Membedakan ciri fisik dan nonfisik (hobi, sifat, kebiasaan) tanpa membanding-bandingkan.</li>
+                <li><strong>Kelompok Keberagaman (TP 3.3):</strong> Mengelompokkan keberagaman budaya, agama, bahasa, dan minat di rumah serta sekolah.</li>
+                <li><strong>Manfaat Hidup Rukun (TP 3.4):</strong> Gotong royong dan musyawarah membuat pekerjaan ringan dan mempererat persahabatan.</li>
+                <li><strong>Sikap Bhinneka (TP 3.5):</strong> Mengamalkan toleransi, empati, dan saling menghormati dalam kehidupan sehari-hari.</li>
+              </ul>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button onclick="startLevel(1)" class="btn-game px-6 py-3.5 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-display font-bold text-base">
+                🎮 MAIN LAGI DARI LEVEL 1
+              </button>
+              <button onclick="navigateTo('levels')" class="btn-game px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-display font-bold text-base">
+                🗺️ PILIH LEVEL
+              </button>
+              <button onclick="teacherTab='assessment'; navigateTo('teacher')" class="btn-game px-6 py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-display font-bold text-base">
+                📊 LIHAT HASIL BELAJAR
+              </button>
+              <button onclick="navigateTo('splash')" class="btn-game px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-display font-bold text-base">
+                🏠 KEMBALI KE BERANDA
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* ---------------- 7. TEACHER DASHBOARD, QUESTION BANK, ASSESSMENT & OFFLINE PRINT ---------------- */
+    function renderTeacher() {
+      if (!isTeacherUnlocked) {
+        return `
+          <section class="max-w-md mx-auto bg-white rounded-3xl p-6 sm:p-8 border-4 border-purple-500 shadow-2xl text-center space-y-5 mt-4">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-3xl shadow-inner">
+              🔐
+            </div>
+            <div>
+              <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 font-extrabold text-xs uppercase">Area Terbatas Pendidik</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-purple-950 mt-2">Kode Masuk Ruang Guru</h2>
+              <p class="text-slate-600 font-semibold text-sm mt-1">
+                Masukkan 4 digit Kode PIN Guru untuk mengelola bank soal, melihat rekap asesmen, dan mencetak kartu.
+              </p>
+            </div>
+
+            <form onsubmit="verifyTeacherPin(event)" class="space-y-4">
+              <input
+                id="teacher-pin-input"
+                type="password"
+                inputmode="numeric"
+                maxlength="6"
+                required
+                placeholder="••••"
+                autofocus
+                class="w-full text-center tracking-[0.5em] font-display text-2xl sm:text-3xl font-bold py-3.5 px-4 rounded-2xl border-3 border-purple-300 focus:border-purple-600 focus:outline-none bg-purple-50/50 text-purple-950"
+              />
+              <div class="flex gap-3">
+                <button type="button" onclick="navigateTo('splash')" class="flex-1 btn-game py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-display font-bold text-sm sm:text-base">
+                  ◀ Kembali
+                </button>
+                <button type="submit" class="flex-1 btn-game py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-display font-bold text-sm sm:text-base">
+                  🔓 Buka Akses
+                </button>
+              </div>
+            </form>
+
+            <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200 text-xs font-semibold text-amber-900">
+              💡 <strong>Info untuk Guru:</strong> Kode PIN standar bawaan aplikasi adalah <strong>1945</strong>. Anda dapat mengubah PIN ini di dalam Ruang Guru.
+            </div>
+          </section>
+        `;
+      }
+
+      const totalPairsAllLevels = Object.values(questionBank).reduce((acc, arr) => acc + arr.length, 0);
+
+      return `
+        <section class="max-w-6xl mx-auto space-y-6">
+          <!-- Teacher Header -->
+          <div class="bg-white rounded-3xl p-6 border-4 border-purple-500 shadow-xl flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 font-extrabold text-xs">HALAMAN KHUSUS PENDIDIK</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-purple-950 mt-1">Ruang Guru, Bank Soal & Asesmen</h2>
+              <p class="text-slate-600 font-semibold text-sm">Total Bank Soal Tersedia: <strong class="text-purple-700">${totalPairsAllLevels} Pasangan Kartu</strong> (Minimal 20 pasangan/level)</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex flex-wrap gap-2">
+              <button onclick="teacherTab='bank'; render()" class="px-4 py-2.5 rounded-xl font-display font-bold text-sm ${teacherTab === 'bank' ? 'bg-purple-600 text-white shadow' : 'bg-purple-50 text-purple-800'}">
+                🗂️ Kelola Bank Soal
+              </button>
+              <button onclick="teacherTab='assessment'; render()" class="px-4 py-2.5 rounded-xl font-display font-bold text-sm ${teacherTab === 'assessment' ? 'bg-purple-600 text-white shadow' : 'bg-purple-50 text-purple-800'}">
+                📋 Asesmen & Rekap Belajar
+              </button>
+              <button onclick="teacherTab='offline'; render()" class="px-4 py-2.5 rounded-xl font-display font-bold text-sm ${teacherTab === 'offline' ? 'bg-purple-600 text-white shadow' : 'bg-purple-50 text-purple-800'}">
+                🖨️ Kartu Cetak Luring
+              </button>
+              <button onclick="teacherTab='security'; render()" class="px-4 py-2.5 rounded-xl font-display font-bold text-sm ${teacherTab === 'security' ? 'bg-purple-600 text-white shadow' : 'bg-purple-50 text-purple-800'}">
+                🔑 Ubah PIN
+              </button>
+              <button onclick="lockTeacherRoom()" class="px-4 py-2.5 rounded-xl font-display font-bold text-sm bg-red-100 hover:bg-red-200 text-red-800">
+                🔒 Kunci & Keluar
+              </button>
+            </div>
+          </div>
+
+          ${teacherTab === 'bank' ? renderTeacherBankTab() : ''}
+          ${teacherTab === 'assessment' ? renderTeacherAssessmentTab() : ''}
+          ${teacherTab === 'offline' ? renderTeacherOfflineTab() : ''}
+          ${teacherTab === 'security' ? renderTeacherSecurityTab() : ''}
+        </section>
+      `;
+    }
+
+    function verifyTeacherPin(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('teacher-pin-input');
+      const entered = inputEl.value.trim();
+      if (entered === teacherPin) {
+        isTeacherUnlocked = true;
+        playTone('match');
+        showToast('Berhasil masuk ke Ruang Guru!', 'bg-purple-600');
+        render();
+      } else {
+        playTone('wrong');
+        inputEl.value = '';
+        inputEl.focus();
+        showToast('Kode PIN salah! Halaman ini khusus untuk Bapak/Ibu Guru.', 'bg-red-600');
+      }
+    }
+
+    function lockTeacherRoom() {
+      isTeacherUnlocked = false;
+      showToast('Ruang Guru telah dikunci kembali.', 'bg-slate-700');
+      navigateTo('splash');
+    }
+
+    function renderTeacherSecurityTab() {
+      return `
+        <div class="max-w-lg mx-auto bg-white rounded-3xl p-6 border-2 border-purple-200 shadow-lg space-y-4">
+          <h3 class="font-display text-xl font-bold text-purple-950">🔑 Pengaturan Kode PIN Ruang Guru</h3>
+          <p class="text-sm font-semibold text-slate-600">
+            Ubah kode masuk agar siswa tidak dapat mengubah soal atau melihat kunci jawaban di Ruang Guru.
+          </p>
+          <form onsubmit="updateTeacherPin(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">Masukkan Kode PIN Baru (4 - 6 Angka)</label>
+              <input id="new-teacher-pin" type="text" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required placeholder="Contoh: 2026" class="w-full px-4 py-3 rounded-xl border-2 border-purple-300 font-display text-lg font-bold tracking-widest" />
+            </div>
+            <button type="submit" class="btn-game w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-display font-bold text-base">
+              💾 SIMPAN KODE PIN BARU
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function updateTeacherPin(e) {
+      e.preventDefault();
+      const newPin = document.getElementById('new-teacher-pin').value.trim();
+      if (newPin.length >= 4) {
+        teacherPin = newPin;
+        localStorage.setItem(STORAGE_KEY_TEACHER_PIN, teacherPin);
+        showToast(`Kode PIN Ruang Guru berhasil diperbarui menjadi: ${teacherPin}`, 'bg-green-600');
+        teacherTab = 'bank';
+        render();
+      }
+    }
+
+    function renderTeacherBankTab() {
+      const pairs = questionBank[teacherSelectedLevel] || [];
+      const svgKeys = Object.keys(SVG_LIBRARY);
+
+      return `
+        <div class="bg-white rounded-3xl p-6 border-2 border-purple-200 shadow-lg space-y-6">
+          <!-- Level Filter & Actions -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+            <div class="flex flex-wrap gap-2">
+              ${LEVEL_META.map(l => `
+                <button onclick="teacherSelectedLevel=${l.id}; render()" class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm ${teacherSelectedLevel === l.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                  Level ${l.id} (${(questionBank[l.id] || []).length})
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="shuffleBankForLevel(${teacherSelectedLevel})" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs">
+                🔀 Acak Urutan Soal
+              </button>
+              <button onclick="resetBankDefault()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">
+                ♻️ Reset Bank Awal (100 Soal)
+              </button>
+            </div>
+          </div>
+
+          <!-- Add New Pair Form -->
+          <form onsubmit="addNewPair(event)" class="bg-purple-50 p-5 rounded-2xl border-2 border-purple-200 space-y-3">
+            <h3 class="font-display font-bold text-lg text-purple-900">➕ Tambah Pasangan Kartu Baru (Level ${teacherSelectedLevel})</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Teks Kartu A (Pertanyaan/Gambar)</label>
+                <input id="new-card-a" type="text" required placeholder="Contoh: Tari Piring" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-300 text-sm font-semibold focus:outline-none focus:border-purple-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Teks Kartu B (Pasangan Jawaban)</label>
+                <input id="new-card-b" type="text" required placeholder="Contoh: Sumatera Barat" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-300 text-sm font-semibold focus:outline-none focus:border-purple-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Pilih Ilustrasi Khas Indonesia</label>
+                <select id="new-card-svg" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-300 text-sm font-semibold bg-white">
+                  ${svgKeys.map(k => `<option value="${k}">${k.replace('_', ' ').toUpperCase()}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Penjelasan Materi Singkat</label>
+                <input id="new-card-exp" type="text" required placeholder="Penjelasan edukatif saat pasangan ditemukan..." class="w-full px-3.5 py-2.5 rounded-xl border border-purple-300 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Fakta Menarik / Hubungan Sehari-hari</label>
+                <input id="new-card-fact" type="text" required placeholder="Fakta Nusantara atau penerapan sikap..." class="w-full px-3.5 py-2.5 rounded-xl border border-purple-300 text-sm font-semibold" />
+              </div>
+            </div>
+            <button type="submit" class="btn-game px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-display font-bold text-sm">
+              💾 SIMPAN PASANGAN BARU
+            </button>
+          </form>
+
+          <!-- Pair List Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 font-extrabold">
+                  <th class="p-3 rounded-tl-xl">No</th>
+                  <th class="p-3">Ilustrasi</th>
+                  <th class="p-3">Kartu A</th>
+                  <th class="p-3">Kartu B</th>
+                  <th class="p-3">Penjelasan Materi</th>
+                  <th class="p-3 rounded-tr-xl text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${pairs.map((p, idx) => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-bold">${idx + 1}</td>
+                    <td class="p-3"><div class="w-10 h-10 scale-75 origin-left">${SVG_LIBRARY[p.cardA.svg] || ''}</div></td>
+                    <td class="p-3 font-extrabold text-blue-900">${p.cardA.text}</td>
+                    <td class="p-3 font-extrabold text-orange-800">${p.cardB.text}</td>
+                    <td class="p-3 text-xs text-slate-600 max-w-xs">${p.explanation}</td>
+                    <td class="p-3 text-center space-x-1 whitespace-nowrap">
+                      <button onclick="editPairPrompt('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs">✏️ Edit</button>
+                      <button onclick="deletePair('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 font-bold text-xs">🗑️ Hapus</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function addNewPair(e) {
+      e.preventDefault();
+      const textA = document.getElementById('new-card-a').value.trim();
+      const textB = document.getElementById('new-card-b').value.trim();
+      const svg = document.getElementById('new-card-svg').value;
+      const exp = document.getElementById('new-card-exp').value.trim();
+      const fact = document.getElementById('new-card-fact').value.trim();
+
+      const newObj = {
+        id: `L${teacherSelectedLevel}_CUSTOM_${Date.now()}`,
+        cardA: { text: textA, svg },
+        cardB: { text: textB },
+        explanation: exp,
+        fact: fact
+      };
+
+      questionBank[teacherSelectedLevel].unshift(newObj);
+      saveBank();
+      showToast('Pasangan kartu baru berhasil ditambahkan ke bank soal!', 'bg-green-600');
+      render();
+    }
+
+    function editPairPrompt(pairId) {
+      const list = questionBank[teacherSelectedLevel];
+      const item = list.find(p => p.id === pairId);
+      if (!item) return;
+
+      // Inline modal-free quick editor inside teacher view
+      const container = document.getElementById('app-container');
+      const svgKeys = Object.keys(SVG_LIBRARY);
+      container.innerHTML = `
+        <section class="max-w-2xl mx-auto bg-white rounded-3xl p-6 border-4 border-amber-400 shadow-xl space-y-4">
+          <h3 class="font-display text-2xl font-bold text-slate-800">✏️ Edit Pasangan Kartu</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">Teks Kartu A</label>
+              <input id="edit-card-a" type="text" value="${item.cardA.text.replace(/"/g, '&quot;')}" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">Teks Kartu B</label>
+              <input id="edit-card-b" type="text" value="${item.cardB.text.replace(/"/g, '&quot;')}" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">Ilustrasi Kartu</label>
+              <select id="edit-card-svg" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-bold bg-white">
+                ${svgKeys.map(k => `<option value="${k}" ${item.cardA.svg === k ? 'selected' : ''}>${k.replace('_', ' ').toUpperCase()}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">Penjelasan Materi</label>
+              <textarea id="edit-card-exp" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-semibold">${item.explanation}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">Fakta Nusantara</label>
+              <textarea id="edit-card-fact" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-semibold">${item.fact}</textarea>
+            </div>
+          </div>
+          <div class="flex gap-3 pt-2">
+            <button onclick="render()" class="flex-1 py-3 rounded-xl bg-slate-200 font-bold text-slate-800">Batal</button>
+            <button onclick="saveEditedPair('${pairId}')" class="flex-1 py-3 rounded-xl bg-green-600 text-white font-display font-bold">💾 Simpan Perubahan</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function saveEditedPair(pairId) {
+      const list = questionBank[teacherSelectedLevel];
+      const item = list.find(p => p.id === pairId);
+      if (item) {
+        item.cardA.text = document.getElementById('edit-card-a').value.trim();
+        item.cardB.text = document.getElementById('edit-card-b').value.trim();
+        item.cardA.svg = document.getElementById('edit-card-svg').value;
+        item.explanation = document.getElementById('edit-card-exp').value.trim();
+        item.fact = document.getElementById('edit-card-fact').value.trim();
+        saveBank();
+        showToast('Perubahan kartu berhasil disimpan!', 'bg-green-600');
+      }
+      render();
+    }
+
+    function deletePair(pairId) {
+      questionBank[teacherSelectedLevel] = questionBank[teacherSelectedLevel].filter(p => p.id !== pairId);
+      saveBank();
+      showToast('Pasangan kartu dihapus dari daftar.', 'bg-red-600');
+      render();
+    }
+
+    function shuffleBankForLevel(lvlId) {
+      questionBank[lvlId] = shuffleArray(questionBank[lvlId]);
+      saveBank();
+      showToast(`Urutan bank soal Level ${lvlId} berhasil diacak!`, 'bg-amber-600');
+      render();
+    }
+
+    function resetBankDefault() {
+      questionBank = JSON.parse(JSON.stringify(DEFAULT_QUESTION_BANK));
+      saveBank();
+      showToast('Bank soal berhasil dikembalikan ke 100 pasangan awal!', 'bg-blue-600');
+      render();
+    }
+
+    function renderTeacherAssessmentTab() {
+      const indicators = [
+        { lvl: 1, tp: "TP 3.1", indicator: "Siswa mampu mengidentifikasi identitas budaya, suku, bahasa, agama, dan kepercayaan." },
+        { lvl: 2, tp: "TP 3.2", indicator: "Siswa mampu membedakan karakteristik fisik dan nonfisik." },
+        { lvl: 3, tp: "TP 3.3", indicator: "Siswa mampu mengelompokkan contoh keberagaman di rumah dan sekolah." },
+        { lvl: 4, tp: "TP 3.4", indicator: "Siswa mampu menjelaskan manfaat hidup rukun." },
+        { lvl: 5, tp: "TP 3.5", indicator: "Siswa mampu menunjukkan sikap menghargai keberagaman." }
+      ];
+
+      function getPredicate(lvlData) {
+        if (!lvlData.completed) return { label: "Belum Dikerjakan", badge: "bg-slate-200 text-slate-700" };
+        if (lvlData.stars === 3) return { label: "Sangat Baik", badge: "bg-green-100 text-green-800" };
+        if (lvlData.stars === 2) return { label: "Baik", badge: "bg-blue-100 text-blue-800" };
+        if (lvlData.stars === 1) return { label: "Cukup", badge: "bg-amber-100 text-amber-800" };
+        return { label: "Perlu Bimbingan", badge: "bg-red-100 text-red-800" };
+      }
+
+      return `
+        <div class="bg-white rounded-3xl p-6 border-2 border-purple-200 shadow-lg space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-xl font-bold text-purple-950">Instrumen Asesmen & Rekapitulasi Capaian Siswa</h3>
+              <p class="text-xs sm:text-sm text-slate-600 font-semibold">Rekap otomatis berdasarkan performa permainan dan jawaban refleksi siswa.</p>
+            </div>
+            <button onclick="resetStudentProgress()" class="px-4 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-800 font-bold text-xs">
+              🔄 Reset Progres Permainan
+            </button>
+          </div>
+
+          <!-- Pedagogical Disclaimer Note -->
+          <div class="bg-amber-50 p-4 rounded-2xl border-2 border-amber-300 text-xs sm:text-sm font-bold text-amber-950">
+            ⚠️ <strong>Catatan Asesmen Sikap (Civic Dispositions):</strong> Skor permainan mencerminkan aspek pengetahuan (<em>Civic Knowledge</em>) dan keterampilan mencocokkan (<em>Civic Skills</em>). Penilaian sikap menghargai keberagaman peserta didik tetap perlu dilengkapi melalui <strong>observasi perilaku sehari-hari oleh guru</strong> dan <strong>jurnal refleksi siswa</strong>.
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-purple-100 text-purple-950 font-extrabold">
+                  <th class="p-3 rounded-tl-xl">TP</th>
+                  <th class="p-3">Indikator Ketercapaian</th>
+                  <th class="p-3 text-center">Skor Terbaik</th>
+                  <th class="p-3 text-center">Percobaan</th>
+                  <th class="p-3 text-center">Kategori Hasil</th>
+                  <th class="p-3 rounded-tr-xl">Refleksi Siswa</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${indicators.map(ind => {
+                  const data = gameProgress.levels[ind.lvl];
+                  const pred = getPredicate(data);
+                  return `
+                    <tr>
+                      <td class="p-3 font-display font-bold text-blue-800">${ind.tp}</td>
+                      <td class="p-3 font-semibold text-slate-700">${ind.indicator}</td>
+                      <td class="p-3 text-center font-extrabold">${data.bestScore}</td>
+                      <td class="p-3 text-center font-bold">${data.attempts}x</td>
+                      <td class="p-3 text-center">
+                        <span class="px-3 py-1 rounded-full text-xs font-extrabold ${pred.badge}">${pred.label}</span>
+                      </td>
+                      <td class="p-3 text-xs font-semibold text-slate-600 max-w-xs">
+                        ${data.reflectionAnswer ? `"${data.reflectionAnswer}"` : '<span class="italic text-slate-400">Belum mengisi refleksi</span>'}
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetStudentProgress() {
+      gameProgress = {
+        unlockedLevel: 1,
+        levels: {
+          1: { completed: false, bestScore: 0, stars: 0, attempts: 0, pairsFound: 0, reflectionAnswer: null },
+          2: { completed: false, bestScore: 0, stars: 0, attempts: 0, pairsFound: 0, reflectionAnswer: null },
+          3: { completed: false, bestScore: 0, stars: 0, attempts: 0, pairsFound: 0, reflectionAnswer: null },
+          4: { completed: false, bestScore: 0, stars: 0, attempts: 0, pairsFound: 0, reflectionAnswer: null },
+          5: { completed: false, bestScore: 0, stars: 0, attempts: 0, pairsFound: 0, reflectionAnswer: null }
+        }
+      };
+      saveProgress();
+      showToast('Data progres permainan berhasil direset!', 'bg-blue-600');
+      render();
+    }
+
+    function renderTeacherOfflineTab() {
+      return `
+        <div class="bg-white rounded-3xl p-6 border-2 border-purple-200 shadow-lg space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <h3 class="font-display text-xl font-bold text-purple-950">🖨️ Alternatif Pembelajaran Luring (Kartu Cetak / Print)</h3>
+              <p class="text-sm font-semibold text-slate-600">
+                Cetak kartu Misi Bhinneka bergambar warna-warni beserta lembar belakang kartu untuk dimainkan secara berkelompok di kelas!
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="printCardBacks()" class="btn-game px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-display font-bold text-xs sm:text-sm">
+                🎴 Cetak Bagian Belakang Kartu
+              </button>
+              <button onclick="downloadAllPrintableCards()" class="btn-game px-4 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-display font-bold text-xs sm:text-sm">
+                ⬇️ Unduh Semua Kartu (HTML)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${LEVEL_META.map(l => `
+              <div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+                <div>
+                  <span class="text-xs font-extrabold text-blue-600">LEVEL ${l.id} • ${l.tp}</span>
+                  <h4 class="font-display font-bold text-base text-slate-800">${l.title}</h4>
+                  <p class="text-xs text-slate-600 mt-1">Berisi ${(questionBank[l.id] || []).slice(0, 8).length} pasang kartu bergambar siap gunting (16 kartu).</p>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="printOfflineCards(${l.id}, 8)" class="btn-game flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-display font-bold text-xs sm:text-sm">
+                    🖨️ Cetak (8 Pasang)
+                  </button>
+                  <button onclick="printOfflineCards(${l.id}, 20)" class="btn-game px-3 py-2.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold text-xs">
+                    Semua (20)
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPrintablePage() {
+      return `
+        <section class="max-w-5xl mx-auto space-y-6">
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border-4 border-rose-500 shadow-xl space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-slate-100 pb-4">
+              <div>
+                <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 font-extrabold text-xs uppercase">Mode Luring / Offline</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-rose-900 mt-1">🖨️ Lembar Kartu Misi Bhinneka Siap Cetak</h2>
+                <p class="text-slate-600 font-semibold text-sm mt-1">Pilih level di bawah untuk langsung mencetak kartu bergambar atau mengunduh berkasnya (bisa disimpan sebagai PDF saat dialog cetak muncul).</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="printCardBacks()" class="btn-game px-4 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-display font-bold text-sm">
+                  🎴 Cetak Cover Belakang Kartu
+                </button>
+                <button onclick="downloadAllPrintableCards()" class="btn-game px-4 py-3 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-display font-bold text-sm">
+                  ⬇️ Unduh File Siap Cetak
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-blue-50 p-4 rounded-2xl border-2 border-blue-200 text-xs sm:text-sm font-bold text-blue-900 space-y-1">
+              <p>✂️ <strong>Cara Penggunaan di Kelas:</strong></p>
+              <ol class="list-decimal pl-5 space-y-0.5 font-semibold text-slate-700">
+                <li>Klik tombol <strong>Cetak Kartu</strong> pada level yang diinginkan (pilih <em>Save as PDF</em> jika ingin menyimpannya terlebih dahulu).</li>
+                <li>Gunakan kertas tebal (seperti kertas buffalo/art paper) agar kartu awet dan tidak menerawang.</li>
+                <li>Gunting mengikuti garis putus-putus, acak kartu secara tertutup di atas meja, lalu mainkan berpasangan!</li>
+              </ol>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${LEVEL_META.map(l => `
+                <div class="p-5 rounded-3xl border-3 border-amber-300 bg-gradient-to-b from-white to-amber-50/40 flex flex-col justify-between gap-4 shadow">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="px-3 py-1 rounded-full bg-blue-600 text-white font-display font-bold text-xs">LEVEL ${l.id}</span>
+                      <span class="text-xs font-extrabold text-orange-600">${l.tp}</span>
+                    </div>
+                    <div class="flex items-center gap-3 pt-1">
+                      <div class="shrink-0 scale-90">${SVG_LIBRARY[l.icon]}</div>
+                      <h3 class="font-display font-bold text-lg text-slate-800 leading-tight">${l.title}</h3>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-600">${l.desc}</p>
+                  </div>
+                  <div class="space-y-2">
+                    <button onclick="printOfflineCards(${l.id}, 8)" class="btn-game w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-display font-bold text-sm">
+                      🖨️ CETAK 8 PASANG (16 KARTU)
+                    </button>
+                    <button onclick="printOfflineCards(${l.id}, 20)" class="w-full py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">
+                      🖨️ Cetak Lengkap 20 Pasang (40 Kartu)
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function buildPrintableLevelHTML(levelId, limit = 8) {
+      const meta = LEVEL_META.find(l => l.id === levelId);
+      const pairs = (questionBank[levelId] || []).slice(0, limit);
+
+      return `
+        <div style="font-family: 'Nunito', sans-serif; padding: 8px;">
+          <div style="border: 3px solid #1D4ED8; border-radius: 16px; padding: 12px 16px; background: #EFF6FF; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h2 style="margin: 0; font-size: 18px; color: #1E3A8A; font-weight: 800;">🇮🇩 KARTU PERMAINAN MISI BHINNEKA — LEVEL ${meta.id}</h2>
+              <p style="margin: 2px 0 0; font-size: 13px; color: #334155; font-weight: 700;">${meta.title} (${meta.tp}) • Pendidikan Pancasila Kelas IV SD</p>
+            </div>
+            <div style="text-align: right; font-size: 11px; color: #1E40AF; font-weight: 700;">
+              ✂️ Gunting sesuai garis putus-putus<br/>Bhinneka Tunggal Ika
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+            ${pairs.map((p, idx) => {
+              const svgHtml = p.cardA.svg && SVG_LIBRARY[p.cardA.svg] ? SVG_LIBRARY[p.cardA.svg] : '';
+              return `
+                <div class="print-card-box" style="border: 2.5px dashed #2563EB; border-radius: 16px; padding: 10px; text-align: center; height: 165px; display: flex; flex-direction: column; justify-content: space-between; background: #FFFFFF;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 800;">
+                    <span style="background: #DBEAFE; color: #1E40AF; padding: 2px 7px; border-radius: 99px;">KARTU A</span>
+                    <span style="color: #64748B;">#${idx + 1}</span>
+                  </div>
+                  <div style="margin: 2px auto; transform: scale(0.85);">${svgHtml}</div>
+                  <p style="font-weight: 800; font-size: 12px; color: #0F172A; margin: 0; line-height: 1.25;">${p.cardA.text}</p>
+                </div>
+
+                <div class="print-card-box" style="border: 2.5px dashed #EA580C; border-radius: 16px; padding: 10px; text-align: center; height: 165px; display: flex; flex-direction: column; justify-content: space-between; background: #FFF7ED;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 800;">
+                    <span style="background: #FFEDD5; color: #9A3412; padding: 2px 7px; border-radius: 99px;">KARTU B</span>
+                    <span style="color: #64748B;">#${idx + 1}</span>
+                  </div>
+                  <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 4px;">
+                    <p style="font-weight: 800; font-size: 13px; color: #7C2D12; margin: 0; line-height: 1.3;">${p.cardB.text}</p>
+                  </div>
+                  <div style="font-size: 9px; color: #9A3412; font-weight: 700;">Pasangan Misi Bhinneka</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function printOfflineCards(levelId, limit = 8) {
+      const printArea = document.getElementById('print-area');
+      printArea.innerHTML = buildPrintableLevelHTML(levelId, limit);
+      printArea.classList.remove('hidden');
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          printArea.classList.add('hidden');
+        }, 500);
+      }, 150);
+    }
+
+    function printCardBacks() {
+      const printArea = document.getElementById('print-area');
+      const cards = Array.from({ length: 16 }, (_, i) => i + 1);
+      printArea.innerHTML = `
+        <div style="font-family: 'Nunito', sans-serif; padding: 8px;">
+          <div style="text-align: center; margin-bottom: 12px;">
+            <h2 style="margin: 0; font-size: 18px; color: #1E3A8A;">🎴 LEMBAR BELAKANG KARTU (COVER) — MISI BHINNEKA</h2>
+            <p style="margin: 2px 0 0; font-size: 12px; color: #475569;">Cetak lembar ini di sisi sebaliknya (bolak-balik) agar kartu tertutup rapi saat dimainkan!</p>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+            ${cards.map(num => `
+              <div class="print-card-box" style="border: 3px solid #FACC15; border-radius: 16px; height: 165px; background: linear-gradient(145deg, #1E40AF, #2563EB); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px;">
+                <div style="width: 46px; height: 46px; border-radius: 50%; border: 2px solid #FACC15; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: #FDE047; margin-bottom: 8px;">
+                  🇮🇩
+                </div>
+                <div style="font-weight: 800; font-size: 13px; color: #FACC15; letter-spacing: 0.5px;">MISI BHINNEKA</div>
+                <div style="font-size: 10px; color: #DBEAFE; margin-top: 2px;">Keberagaman Indonesia</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      printArea.classList.remove('hidden');
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          printArea.classList.add('hidden');
+        }, 500);
+      }, 150);
+    }
+
+    function downloadAllPrintableCards() {
+      let allSections = '';
+      LEVEL_META.forEach((lvl, index) => {
+        allSections += `<div class="${index < LEVEL_META.length - 1 ? 'print-page-break' : ''}">${buildPrintableLevelHTML(lvl.id, 8)}</div>`;
+      });
+
+      const fullDoc = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kartu Siap Cetak - Misi Bhinneka (Semua Level)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    body { font-family: 'Nunito', sans-serif; margin: 0; padding: 16px; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .print-page-break { page-break-after: always; break-after: page; margin-bottom: 24px; }
+    .print-card-box { break-inside: avoid; page-break-inside: avoid; }
+    @media print { .no-print { display: none !important; } body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="background:#EFF6FF; border:2px solid #2563EB; padding:14px; border-radius:12px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center;">
+    <div>
+      <strong>Paket Kartu Luring Misi Bhinneka (Level 1 – Level 5)</strong><br/>
+      <small>Klik tombol di samping untuk mencetak atau menyimpan sebagai PDF.</small>
+    </div>
+    <button onclick="window.print()" style="background:#16A34A; color:white; border:none; padding:10px 18px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:14px;">
+      🖨️ Cetak / Simpan PDF Sekarang
+    </button>
+  </div>
+  ${allSections}
+</body>
+</html>`;
+
+      const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Kartu_Siap_Cetak_Misi_Bhinneka.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Berkas Kartu Siap Cetak berhasil diunduh!', 'bg-green-600');
+    }
+
+    function printOfflineCards(levelId) {
+      const meta = LEVEL_META.find(l => l.id === levelId);
+      const pairs = (questionBank[levelId] || []).slice(0, 8);
+      const printArea = document.getElementById('print-area');
+
+      printArea.innerHTML = `
+        <div style="font-family: sans-serif; padding: 16px;">
+          <h2 style="text-align:center; margin-bottom: 4px;">KARTU PERMAINAN LURING: MISI BHINNEKA</h2>
+          <p style="text-align:center; margin-top:0; font-size: 14px;">Level ${meta.id}: ${meta.title} (${meta.tp}) — Pendidikan Pancasila Kelas IV SD</p>
+          <p style="text-align:center; font-size: 12px; color: #555;">Petunjuk: Gunting setiap kotak kartu, acak di atas meja dalam posisi tertutup, lalu mainkan berpasangan!</p>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px;">
+            ${pairs.map((p, idx) => `
+              <div style="border: 2px dashed #1D4ED8; border-radius: 12px; padding: 12px; text-align: center; min-height: 110px; display:flex; flex-direction:column; justify-content:center;">
+                <span style="font-size:10px; font-weight:bold; color:#1D4ED8;">PASANGAN #${idx + 1} (KARTU A)</span>
+                <p style="font-weight:bold; font-size:14px; margin: 8px 0;">${p.cardA.text}</p>
+              </div>
+              <div style="border: 2px dashed #EA580C; border-radius: 12px; padding: 12px; text-align: center; min-height: 110px; display:flex; flex-direction:column; justify-content:center;">
+                <span style="font-size:10px; font-weight:bold; color:#EA580C;">PASANGAN #${idx + 1} (KARTU B)</span>
+                <p style="font-weight:bold; font-size:14px; margin: 8px 0;">${p.cardB.text}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      printArea.classList.remove('hidden');
+      window.print();
+      setTimeout(() => {
+        printArea.classList.add('hidden');
+      }, 500);
+    }
+
+    /*************************************************************************
+     * 7. INITIALIZE APPLICATION ON WINDOW LOAD
+     *************************************************************************/
+    window.onload = function () {
+      render();
+    };
+  </script>
+</body>
+</html>
